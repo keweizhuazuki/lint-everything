@@ -1,0 +1,29 @@
+name: Lint Everything
+description: Check AI handoffs across code, documents and data, including source-backed claims.
+author: keweizhuazuki
+branding:
+  icon: check-square
+  color: green
+inputs:
+  path:
+    description: File or directory relative to the repository root
+    required: false
+    default: '.'
+  strict:
+    description: Fail on warnings as well as errors
+    required: false
+    default: 'false'
+  config:
+    description: Relative path to a JSON config, or leave empty for automatic discovery
+    required: false
+    default: ''
+outputs:
+  errors:
+    description: Number of error findings
+  warnings:
+    description: Number of warning findings
+  files:
+    description: Number of selected files checked
+runs:
+  using: node24
+  main: action.mjs

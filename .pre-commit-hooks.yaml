@@ -1,0 +1,7 @@
+- id: lint-everything
+  name: Lint Everything
+  description: Check the complete staged snapshot across files
+  entry: lint-everything --staged
+  language: node
+  pass_filenames: false
+  always_run: true

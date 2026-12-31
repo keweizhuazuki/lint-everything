@@ -1,0 +1,23 @@
+name: Bug or false positive / 误报与缺陷
+description: Report a missed check, false positive or installation problem.
+title: "[bug] "
+body:
+  - type: input
+    id: env
+    attributes:
+      label: Version, OS and Node.js version / 版本与环境
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command and minimal input / 命令和最小复现
+      description: Use synthetic data. Do not share tokens or private files.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Expected and observed results / 预期和实际结果
+    validations:
+      required: true

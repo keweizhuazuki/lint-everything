@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lint Everything"
+  short_description: "Check AI deliverables against their source files"
+  default_prompt: "Use $lint-everything to check these deliverables against their sources before I publish them."

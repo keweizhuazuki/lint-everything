@@ -1,0 +1,51 @@
+<svg width="1120" height="394" viewBox="0 0 1120 394" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">A launch report disagrees with a CSV</title>
+  <desc id="desc">The report says 128 signups. The web and mobile data add up to 118. Lint Everything locates the mismatch on line 3.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle fill="#bcc6ba" cx="12" cy="12" r="1"/></pattern>
+    <style>
+      text {font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 21px; fill: #162b25}
+      .small {font-size: 17px; font-weight: 600; letter-spacing: .7px}
+      .muted {fill:#586961}
+      .file {font-weight: 600}
+      .line {stroke:#d9dfd8;stroke-width:1.5}
+      .red {fill:#b63422}
+      .ok {fill:#05734f}
+    </style>
+  </defs>
+  <rect width="1120" height="394" rx="19" fill="#f1f4eb"/>
+  <rect width="1120" height="394" rx="19" fill="url(#grid)"/>
+  <path fill="#fff" stroke="#bdc9be" d="M46 31H492Q505 31 505 44V262Q505 275 492 275H46Q33 275 33 262V44Q33 31 46 31ZM628 31H1074Q1087 31 1087 44V262Q1087 275 1074 275H628Q615 275 615 262V44Q615 31 628 31Z"/>
+  <g fill="none" stroke-width="2.2" stroke-linejoin="round">
+    <path stroke="#087757" d="M61 51h23v20H61zM61 58h23M69 58v13"/>
+    <path stroke="#53675d" d="M644 49h15l7 7v17h-22zM659 49v8h7M649 62h12m-12 5h8"/>
+  </g>
+  <text x="99" y="69" class="file">signups.csv</text>
+  <text x="681" y="69" class="file">launch.md</text>
+  <path class="line" d="M33 90h472M615 90h472M59 131h420M59 213h420M320 90v123"/>
+  <text x="62" y="118" class="small muted">CHANNEL</text>
+  <text x="475" y="118" text-anchor="end" class="small muted">SIGNUPS</text>
+  <text x="62" y="162">web</text>
+  <text x="475" y="162" text-anchor="end">72</text>
+  <text x="62" y="200">mobile</text>
+  <text x="475" y="200" text-anchor="end">46</text>
+  <rect x="48" y="220" width="442" height="43" rx="6" fill="#dcf4e7"/>
+  <text x="62" y="249" class="file ok">SUM</text>
+  <text x="475" y="249" class="file ok" text-anchor="end">118</text>
+  <text x="644" y="132" class="muted">1</text>
+  <text x="644" y="170" class="muted">2</text>
+  <text x="644" y="208" class="muted">3</text>
+  <text x="685" y="132" class="file"># Launch report</text>
+  <text x="685" y="208">Signups:</text>
+  <rect x="792" y="181" width="56" height="37" rx="5" fill="#ffe5dc"/>
+  <text x="801" y="208" class="file red">128</text>
+  <path d="M796 222l6-3 6 3 6-3 6 3 6-3 6 3 6-3 6 3" fill="none" stroke="#c03928" stroke-width="2.5"/>
+  <circle cx="560" cy="153" r="27" fill="#162b25"/>
+  <g stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M548 148h24m-24 10h24m-19 7l14-24"/></g>
+  <rect x="33" y="298" width="1054" height="67" rx="11" fill="#132b24"/>
+  <circle cx="70" cy="332" r="13" fill="#ffa28b"/>
+  <path d="M65 327l10 10m0-10l-10 10" stroke="#132b24" stroke-width="2.8"/>
+  <text x="99" y="339" style="fill:#ffa28b;font-weight:bold">fact-mismatch</text>
+  <text x="302" y="339" style="fill:#eff9f0">launch.md:3:10</text>
+  <text x="624" y="339" style="fill:#f7fbf6">Expected <tspan style="fill:#88edbc">118</tspan>, found <tspan style="fill:#ffa28b">128</tspan>.</text>
+</svg>

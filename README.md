@@ -1,0 +1,106 @@
+# Lint Everything
+
+[中文说明](README.zh-CN.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [Rule guide](docs/guide.md) · [Suggest a check](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
+
+**Catch the mistakes that survive a green build.** Check AI-generated reports, slides, spreadsheets, docs and code before handing them off. Runs locally with Node.js 22+. No model, API key or runtime dependencies.
+
+![The report claims 128 signups. The CSV contains 72 web and 46 mobile signups. Lint Everything flags the mismatch on line 3.](docs/receipt.svg)
+
+## Try it in 30 seconds
+
+```sh
+npx -y github:keweizhuazuki/lint-everything --demo
+npx -y github:keweizhuazuki/lint-everything --demo --fixed
+```
+
+The first run **exits 1 on purpose**. It catches a wrong total, a missing file and an internal citation token. The second runs the same checks on corrected inputs and exits 0. Nothing is written to your project.
+
+To check your own files, replace `--demo` with a path. The first download needs internet access. Once installed, the scanner works offline.
+
+```sh
+npm install --save-dev github:keweizhuazuki/lint-everything
+npx lint-everything .
+npx lint-everything --staged
+npx lint-everything docs/ --format prompt
+```
+
+## What it catches
+
+| Handoff | Example | Setup |
+| --- | --- | --- |
+| Report → reviewer | A private citation token, draft marker or sandbox link survived export | Built in |
+| README → developer | A local file is missing or `npm run` names a nonexistent script | Built in |
+| Data → dashboard | CSV rows shift, JSON keys repeat or a spreadsheet contains `#REF!` | Built in |
+| Code → pull request | A focused test, omitted implementation or conflict marker remains | Built in |
+| Agent Skill → user | The skill name disagrees with its folder or its description is absent | Built in |
+| Data → report or slides | The CSV sums to 118, but the report says 128 | Declare the source once |
+| Feedback → team rule | A release note still points to an internal preview host | Add a literal check |
+
+## Make one correction stick
+
+Create `.lint-everything.json` at the project root. Tell the checker which source you trust and how to find the claim.
+
+```json
+{
+  "facts": [
+    {
+      "id": "signup-total",
+      "from": "signups.csv",
+      "sum": "signups",
+      "in": ["report.md", "slides.pptx"],
+      "match": "Signups: {value}"
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-preview-url",
+      "files": "docs/**/*.md",
+      "forbid": "staging.internal",
+      "message": "Link to the public documentation."
+    }
+  ]
+}
+```
+
+Each target must contain the claim. Every matching occurrence must agree. Missing labels and unreadable sources fail too. Point a fact at an [Excel cell or JSON field](skills/lint-everything/references/contracts.md) for a different source. Try the [working example](examples/launch) by changing the total in `launch.md`.
+
+## Use with an agent
+
+```sh
+npx skills add keweizhuazuki/lint-everything --skill lint-everything
+```
+
+> Use $lint-everything to check this launch packet. Verify the total in the deck and memo against Summary!B4 in results.xlsx. Report findings first. Keep the source unchanged.
+
+The skill includes the full checker. You can also copy [the skill directory](skills/lint-everything) into your agent's skills folder. For a repair brief without source snippets, use `--format prompt`.
+
+## Gate a pull request
+
+```yaml
+name: Handoff
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: keweizhuazuki/lint-everything@v0.1.0
+        with:
+          strict: 'true'
+```
+
+Pin third-party actions to reviewed commit SHAs for production. The action annotates files and exposes error, warning and file counts. For pre-commit, SARIF, stdin, library use and exact exit codes, see the [guide](docs/guide.md).
+
+## Know the boundary
+
+Built-in rules flag concrete patterns. Numeric checks need declared facts. The tool cannot establish authorship, independently verify sources, recalculate Excel formulas, inspect slide layout or check remote URLs. Keep your tests, specialist linters and human review. See [coverage and limits](docs/guide.md#coverage-and-limits).
+
+## Contribute
+
+Have a mistake the checker missed? [Send one failing example and one similar example that should pass](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml). If the tool caught something in your work, a star helps others find it.
+
+[Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md) · [MIT license](LICENSE)

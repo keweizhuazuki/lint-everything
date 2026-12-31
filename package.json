@@ -1,0 +1,22 @@
+{
+  "name": "lint-everything",
+  "version": "0.1.0",
+  "description": "Catch stale numbers, phantom commands and unfinished AI output across code, documents and data.",
+  "type": "module",
+  "license": "MIT",
+  "author": "keweizhuazuki",
+  "repository": "github:keweizhuazuki/lint-everything",
+  "homepage": "https://keweizhuazuki.github.io/lint-everything/",
+  "bugs": "https://github.com/keweizhuazuki/lint-everything/issues",
+  "keywords": ["agent-skills", "lint", "office", "ai", "markdown", "cli", "csv", "codex", "claude-code"],
+  "bin": {"lint-everything": "./skills/lint-everything/scripts/lint.mjs"},
+  "exports": "./skills/lint-everything/scripts/engine.mjs",
+  "files": ["skills/lint-everything", "README.zh-CN.md"],
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test",
+    "demo": "node skills/lint-everything/scripts/lint.mjs --demo",
+    "lint": "node skills/lint-everything/scripts/lint.mjs . --strict",
+    "site": "node tools/site.mjs"
+  }
+}

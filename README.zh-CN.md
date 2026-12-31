@@ -1,0 +1,94 @@
+# Lint Everything
+
+[English](README.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [规则手册](docs/guide.md) · [提议新规则](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
+
+**给 AI 生成的交付物加上最后一道检查。** 代码能跑，报告里的人数却可能写错。Lint Everything 能把报告、演示文稿里的数字和你指定的数据源逐一核对，也能找出失效链接、残留占位符和不存在的命令。
+
+![报告写了 128 人，CSV 里网站 72 人、移动端 46 人，合计 118 人。工具定位到报告第 3 行。](docs/receipt.svg)
+
+## 30 秒试用
+
+需要 Node.js 22 或更高版本。首次下载需要网络，安装后可以离线运行，无需模型、API 密钥或其他运行时依赖。
+
+```sh
+npx -y github:keweizhuazuki/lint-everything --demo
+npx -y github:keweizhuazuki/lint-everything --demo --fixed
+```
+
+第一条命令会**故意返回 1**，找出人数错误、丢失的文件和内部引用标记。第二条用同一套规则检查修正版，返回 0。演示不会改动你的项目文件。
+
+## 检查自己的项目
+
+```sh
+npm install --save-dev github:keweizhuazuki/lint-everything
+npx lint-everything .
+npx lint-everything --staged
+npx lint-everything docs/ --format prompt
+```
+
+| 交付内容 | 默认会查什么 |
+| --- | --- |
+| 文档、Word、PPT | 内部引用标记、临时工作区链接、中英文占位符、部分审阅痕迹 |
+| Markdown、README | 本地链接、脚注、代码围栏、最近的 package.json 中不存在的 npm 脚本 |
+| CSV、TSV、Excel、JSON | 错列、重复表头、错误值、JSON 语法和重复键 |
+| 代码、Agent Skill | 省略实现的注释、只运行个别测试的标记、合并冲突、技能名称与说明 |
+
+默认有错误会返回 1。加 `--strict` 后，警告也会拦截交付。读取失败或配置无效等情况返回 2。`--staged` 按 Git 索引中的完整内容检查，工作区里未暂存的改动不会改变结果。
+
+## 把改过一次的错写成规则
+
+在项目根目录创建 `.lint-everything.json`。下面的规则要求简报和幻灯片里的注册人数与 Excel 的汇总值一致，并阻止文档带着预览站链接上线。
+
+```json
+{
+  "facts": [
+    {
+      "id": "signup-total",
+      "from": "stats.xlsx",
+      "cell": "明细!B4",
+      "in": ["简报.docx", "演示.pptx"],
+      "match": "注册总数为 {value} 人"
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-preview-host",
+      "files": "docs/**/*.md",
+      "forbid": "staging.internal",
+      "message": "请换成公开文档网址。"
+    }
+  ]
+}
+```
+
+每个目标文件都必须出现指定表述，同一表述出现多次会逐一核对。漏掉整句话、源数据读不到、数字不符都会报错。还支持 CSV 按列求和和 JSON Pointer，见[完整示例](skills/lint-everything/references/contracts.md)。可以直接修改仓库里的[小样本](examples/launch)试试。
+
+## 安装 Agent Skill
+
+```sh
+npx skills add keweizhuazuki/lint-everything --skill lint-everything
+```
+
+也可以直接复制[技能目录](skills/lint-everything)，里面已包含检查程序。安装后可以这样交代任务。
+
+> 用 $lint-everything 检查这次发布材料。把简报和演示里的注册总数与 stats.xlsx 中的明细表 B4 核对。先列出问题和位置，保留原文件。
+
+## 接入 GitHub Actions
+
+在已有工作流的 checkout 步骤后加入以下内容。生产环境建议固定到审阅过的提交 SHA。
+
+```yaml
+- uses: keweizhuazuki/lint-everything@v0.1.0
+  with:
+    strict: 'true'
+```
+
+CLI 还可以输出 JSON、SARIF、GitHub 标注和给 Agent 的修复提示。详见[使用手册](docs/guide.md)。
+
+## 边界与反馈
+
+数字核对需要先指定来源。工具只读取工作簿保存的值，不重算公式，也不判断真伪、作者身份或排版质量。外部网址、图像、PDF 和图表仍需另行检查。分享报告前请检查路径、数字和项目自定义消息是否敏感。
+
+如果遇到漏报或误报，欢迎[提供一组脱敏的正反例](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)。如果它帮你拦住过一次错误，欢迎点个 Star，让更多人找到这个项目。
+
+[参与贡献](CONTRIBUTING.md) · [隐私说明](SECURITY.md) · [MIT 许可证](LICENSE)

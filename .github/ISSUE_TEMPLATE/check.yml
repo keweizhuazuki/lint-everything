@@ -1,0 +1,21 @@
+name: Suggest a check / 提议新规则
+description: Show a recurring mistake and a similar case that should pass.
+title: "[check] "
+body:
+  - type: textarea
+    id: fail
+    attributes:
+      label: What slipped through? / 哪个错误漏过了检查？
+      description: Use tiny invented inputs. Omit credentials, personal data and private files.
+    validations:
+      required: true
+  - type: textarea
+    id: pass
+    attributes:
+      label: What should pass? / 哪个类似例子应该通过？
+    validations:
+      required: true
+  - type: textarea
+    id: repair
+    attributes:
+      label: What should the repair hint say? / 如何修复？

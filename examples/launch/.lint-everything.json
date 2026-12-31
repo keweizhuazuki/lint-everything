@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "id": "signup-total",
+      "from": "signups.csv",
+      "sum": "signups",
+      "in": "launch.md",
+      "match": "Signups: {value}"
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-preview-link",
+      "files": "*.md",
+      "forbid": "staging.internal",
+      "message": "Use the public report URL."
+    }
+  ]
+}

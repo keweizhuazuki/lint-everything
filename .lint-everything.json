@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "id": "sample-signups",
+      "from": "examples/launch/signups.csv",
+      "sum": "signups",
+      "in": "examples/launch/launch.md",
+      "match": "Signups: {value}"
+    }
+  ],
+  "checks": [
+    {
+      "id": "offline-engine",
+      "files": "skills/lint-everything/scripts/**/*.mjs",
+      "forbid": "fetch(",
+      "message": "Keep scans offline. Pass local inputs to the engine."
+    }
+  ]
+}
