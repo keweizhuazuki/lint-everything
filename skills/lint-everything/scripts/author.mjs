@@ -66,6 +66,29 @@ export function templates(content) {
   return [...labels];
 }
 
+// Only for the in-tab editor. Keep these local hints separate from reports.
+export function officeHints(file) {
+  if (file.cells) {
+    const choices = [];
+    for (const [address, value] of file.cells) {
+      if (typeof value === 'number' && Number.isFinite(value))
+        choices.push({ address, label: String(value) });
+      if (choices.length >= 80) break;
+    }
+    return { choices };
+  }
+  const lines = [];
+  let size = 0;
+  for (const { text } of file.rows) {
+    if (text.length <= 180) {
+      lines.push(text);
+      size += text.length + 1;
+    }
+    if (size > 32768) break;
+  }
+  return { templates: templates(lines.join('\n')) };
+}
+
 export function uniqueId(config, kind) {
   const ids = new Set([...Object.keys(rules), ...[...(config.facts ?? []), ...(config.checks ?? [])].map(c => c.id)]);
   let i = 1;

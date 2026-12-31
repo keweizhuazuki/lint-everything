@@ -91,7 +91,7 @@
       </div>
       <div class="under">
         <span><svg><use href="#i-lock"/></svg><span data-t="privacy">Local to this tab. Files never leave your device.</span></span>
-        <span id="detail"></span>
+        <span id="counts"><span id="detail"></span><button id="proof" aria-haspopup="dialog" hidden></button></span>
         <button id="share" class="plain"><svg><use href="#i-copy"/></svg><span data-t="share">Copy demo link</span></button>
       </div>
       <p id="notice" role="alert" hidden></p>
@@ -116,6 +116,15 @@
     <a href="https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml" data-t="suggest">Suggest a check</a>
     <a href="https://github.com/keweizhuazuki/lint-everything/blob/main/SECURITY.md" data-t="security">Privacy</a>
   </footer>
+  <dialog id="evidence" aria-labelledby="evidence-title">
+    <form method="dialog">
+      <header><h2 id="evidence-title" data-t="evidence">Comparison details</h2>
+        <button class="plain close" id="close-evidence" aria-label="Close">×</button>
+      </header>
+      <p data-t="evidenceHelp">Open a source or inspect the first claim.</p>
+      <div id="comparisons"></div>
+    </form>
+  </dialog>
   <dialog id="builder" aria-labelledby="builder-title">
     <form id="rule-form" autocomplete="off">
       <header><h2 id="builder-title" data-t="builder">Build a check</h2>

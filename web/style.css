@@ -96,7 +96,16 @@ strong::after { content: ""; position: absolute; left: 0; right: .12em; height: 
 .under>span { gap: 6px }
 .under svg { color: var(--green); width: 15px }
 #share { color: var(--green); font-size: 13px; gap: 5px; font-weight: 580 }
-#share:hover { text-decoration: underline }
+#share:hover, #proof:hover { text-decoration: underline }
+#counts { flex-wrap: wrap }
+#proof { font-weight: 620; color: var(--green); margin-left: 4px }
+#comparisons article { margin-top: 17px; padding: 15px 16px 12px; border-radius: 10px; background: var(--faint) }
+#comparisons article div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 7px; font-size: 14px }
+#comparisons article b { overflow-wrap: anywhere }
+#comparisons .ok { color: var(--green) }
+#comparisons .diff { color: var(--red) }
+#comparisons button { display: block; font: 14px/1.5 var(--mono); text-align: left; padding: 5px 0; overflow-wrap: anywhere; max-width: 100% }
+#comparisons button:hover:not(:disabled) { text-decoration: underline }
 .invite { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; background: #fffbf1 }
 .invite.compact { min-height: 0; padding: 14px; gap: 8px; border-bottom: 1px solid var(--edge) }
 .invite b { color: #80510a }

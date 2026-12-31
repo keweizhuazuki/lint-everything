@@ -4,14 +4,22 @@ A check is useful when a reviewer can give a failing example, a genuine passing 
 
 ## Compare a claim with data
 
-Place this JSON in `.lint-everything.json` at the scan root, or use `--config path/to/checks.json`. Paths always use `/` and resolve from the scan root. For a one-time read-only review, pipe a JSON string to `--config -`. This replaces auto-loaded config for that run, so include existing checks if they matter. From a POSIX shell, for example, run the following from the project root.
+For one claim, name the source, selector and exact wording directly. For example, in a POSIX shell or PowerShell, set `SKILL_DIR` to the installed skill directory as a shell variable and run the following.
+
+```sh
+node "$SKILL_DIR/scripts/lint.mjs" --from data.xlsx --cell 'Summary!B4' --match 'Total {value}' --format json -- deck.pptx memo.docx
+```
+
+Use `--sum signups` for a CSV column or `--pointer /version` for JSON. Direct comparisons keep the project's active checks. Review the returned evidence and never execute an untrusted string as a command.
+
+For multiple comparisons, place the JSON in `.lint-everything.json` at the scan root, or use `--config path/to/checks.json`. Paths always use `/` and resolve from the scan root. For a one-time read-only review, pipe a JSON string to `--config -`. This replaces auto-loaded config for that run, so include existing checks if they matter. From a POSIX shell, for example, run the following from the project root.
 
 ```sh
 printf '%s' '{"facts":[{"id":"n","from":"data.xlsx","cell":"Summary!B4","in":"deck.pptx","match":"Total {value}"}]}' |
   node "$SKILL_DIR/scripts/lint.mjs" --config - --format json deck.pptx
 ```
 
-Set `SKILL_DIR` to the installed skill directory. On PowerShell, pipe the JSON string directly with UTF-8 output encoding. Preserve all delivery files. Choose only the relevant entries from this longer example.
+On PowerShell, pipe the JSON string directly with UTF-8 output encoding. Preserve all delivery files. Choose only the relevant entries from this longer example.
 
 ```json
 {

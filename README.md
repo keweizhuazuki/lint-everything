@@ -35,6 +35,22 @@ npx lint-everything docs/ --format prompt
 
 **Already have lint debt?** Run `--since HEAD` to gate only new findings. It compares both snapshots, so deleting an image or editing a CSV can break an unchanged document. [How it works](docs/guide.md#incremental-adoption) · [Six-repository field test](docs/field-test.md)
 
+### Check a number without writing a config
+
+Have the CSV and report in the same folder? Tell the CLI what to add up and which words surround the claim. The source stays untouched.
+
+```sh
+npx lint-everything --from signups.csv --sum signups --match "Signups: {value}" report.md
+```
+
+You can also check a Word document and a slide deck against one saved Excel cell.
+
+```sh
+npx lint-everything --from results.xlsx --cell 'Summary!B4' --match "Signups: {value}" brief.docx deck.pptx
+```
+
+The result shows the source, calculation or cell, and the first matching location in each file. Use [the example project](examples/launch) to try it on files from this repository.
+
 ## What it catches
 
 | Handoff | Example | Setup |
@@ -83,7 +99,7 @@ npx skills add keweizhuazuki/lint-everything --skill lint-everything
 
 > Use $lint-everything to check this launch packet. Verify the total in the deck and memo against Summary!B4 in results.xlsx. Report findings first. Keep the source unchanged.
 
-The skill includes the full checker. You can also copy [the skill directory](skills/lint-everything) into your agent's skills folder. For a repair brief without source snippets, use `--format prompt`.
+The skill includes the full checker. You can also [download the standalone Skill ZIP](https://github.com/keweizhuazuki/lint-everything/releases/download/v0.3.0/lint-everything-skill-0.3.0.zip) and extract it into your agent's skills folder. For a repair brief without source snippets, use `--format prompt`.
 
 ## Gate a pull request
 
@@ -99,7 +115,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: keweizhuazuki/lint-everything@v0.2.0
+      - uses: keweizhuazuki/lint-everything@v0.3.0
         with:
           strict: 'true'
 ```

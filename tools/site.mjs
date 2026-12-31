@@ -25,4 +25,5 @@ async function check(file) {
 }
 await check(join(out, 'app.mjs'));
 await writeFile(join(out, '.nojekyll'), '');
+await import('./verify-site.mjs');
 console.log('Built the local playground for Lint Everything ' + version + ' in _site/');

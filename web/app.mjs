@@ -1,7 +1,7 @@
 import { comparisonSuggested } from './engine/author.mjs';
 import { configFile, isOffice, limits, supported, version } from './engine/catalog.mjs';
 import { demo } from './engine/demo.mjs';
-import { format, where } from './engine/formats.mjs';
+import { format, sourceDescription, where } from './engine/formats.mjs';
 import { openBuilder } from './builder.mjs';
 import { describe, labels } from './i18n.mjs';
 
@@ -11,6 +11,7 @@ const editor = $('editor');
 const initialLang = new URLSearchParams(location.search).get('lang') || navigator.language;
 let lang = /^zh/i.test(initialLang) ? 'zh' : 'en';
 let t = labels[lang], sample = 'report', mode = 'cli', fixed = false, edited = false;
+let hints = new Map();
 let active = 0, files = [], configText = '{}', report, timer, timeout, worker, generation = 0, toastTimer;
 
 function el(tag, text, cls) {
@@ -61,7 +62,7 @@ function language() {
   t = labels[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   $('lang').textContent = lang === 'zh' ? 'English' : '中文';
-  $('close-builder').setAttribute('aria-label', lang === 'zh' ? '关闭' : 'Close');
+  for (const item of all('dialog .close')) item.setAttribute('aria-label', lang === 'zh' ? '关闭' : 'Close');
   $('copycmd').setAttribute('aria-label', lang === 'zh' ? '复制命令' : 'Copy command');
   $('version').textContent = 'v' + version;
   for (const node of all('[data-t]')) node.textContent = t[node.dataset.t];
@@ -179,6 +180,36 @@ function failed(error) {
   $('detail').textContent = '';
   $('copyfix').disabled = $('save').disabled = true;
 }
+function openEvidence() {
+  if (!report) return;
+  const list = $('comparisons');
+  list.replaceChildren();
+  function inspect(path, text, first) {
+    const index = files.findIndex(f => f.path === path);
+    const button = el('button', text);
+    button.type = 'button';
+    button.disabled = index < 0;
+    button.addEventListener('click', () => {
+      $('evidence').close();
+      showFile(index, first?.line, first?.column, true);
+    });
+    return button;
+  }
+  for (const f of report.facts.slice(0, 80)) {
+    const item = el('article');
+    const top = el('div');
+    const count = lang === 'zh' ? f.count + ' 处' : f.count + (f.count === 1 ? ' claim' : ' claims');
+    top.append(el('b', f.fact), el('span', t[f.status] + ' · ' + count, f.status === 'match' ? 'ok' : 'diff'));
+    item.append(top, inspect(f.source, sourceDescription(f, lang)),
+      inspect(f.target, '→ ' + where({ path: f.target, ...f.first }), f.first));
+    list.append(item);
+  }
+  if (report.facts.length > 80) list.append(el('p', t.many));
+  $('evidence').showModal();
+}
+$('proof').addEventListener('click', openEvidence);
+$('evidence').addEventListener('close', () => $('comparisons').replaceChildren());
+
 function render(r) {
   report = r;
   const { errors, warnings, files: n, skipped } = report.summary;
@@ -191,7 +222,8 @@ function render(r) {
   if (skipped) detail.push(zh ? '跳过 ' + skipped + ' 个' : skipped + ' skipped');
   if (r.facts.length) {
     const ok = r.facts.filter(f => f.status === 'match').length;
-    detail.push(ok + '/' + r.facts.length + (zh ? ' 项核对一致' : ' fact targets matched'));
+    $('proof').textContent = ok + '/' + r.facts.length + (zh ? ' 一致 · ' : ' matched · ') + t.details + ' →';
+    $('proof').hidden = false;
   }
   $('detail').textContent = detail.join(' · ');
   $('save').disabled = false;
@@ -212,7 +244,10 @@ function render(r) {
     $('issues').append(request);
   } else if (!r.findings.length) {
     const confirmed = r.facts.length && r.facts.every(f => f.status === 'match');
-    message(t.clean, confirmed ? t.pass : sample === 'local' && !r.facts.length ? t.unchecked : t.valid);
+    if (r.facts.length && !confirmed) {
+      status(t.blocked, 'warn');
+      message(t.incomplete, t.muted, true);
+    } else message(t.clean, confirmed ? t.pass : sample === 'local' && !r.facts.length ? t.unchecked : t.valid);
   }
   for (const f of r.findings.slice(0, 80)) {
     const row = el('button', undefined, 'issue ' + f.severity);
@@ -235,6 +270,9 @@ function schedule(delay = 160) {
   clearTimeout(timeout);
   worker?.terminate();
   const id = ++generation;
+  report = undefined;
+  hints = new Map();
+  $('proof').hidden = true;
   status(t.pending);
   $('copyfix').disabled = $('save').disabled = true;
   $('issues').replaceChildren();
@@ -247,7 +285,10 @@ function schedule(delay = 160) {
         clearTimeout(timeout);
         worker.terminate();
         if (event.data.error) failed(event.data.error);
-        else render(event.data.report);
+        else {
+          hints = event.data.hints;
+          render(event.data.report);
+        }
       };
       worker.onerror = () => { if (id === generation) { clearTimeout(timeout); failed(t.worker); } };
       timeout = setTimeout(() => { worker.terminate(); failed(t.timed); }, 12000);
@@ -300,7 +341,7 @@ $('reset').addEventListener('click', () => loadSample(sample === 'local' ? 'repo
 function editRules(create = false) {
   if (active === -1) { showFile(0); return; }
   openBuilder({
-    t, lang, files, active, configText, toast, create, json: () => showFile(-1),
+    t, lang, files, active, configText, toast, create, hints, json: () => showFile(-1),
     apply: text => {
       configText = text;
       if (!edited) { edited = true; heading(); }

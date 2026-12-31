@@ -1,5 +1,6 @@
 import { decimal, display, pointer, sum } from './data.mjs';
 import { targetFiles } from './config.mjs';
+import { clean } from './catalog.mjs';
 
 function resolveSource(fact, file) {
   if (!file) return;
@@ -60,25 +61,39 @@ function* claims(text, left, right, numeric, expected) {
   }
 }
 
-export function compareFacts(facts, files, report) {
+// Opt-in details for auditing a comparison. Never include prose or string values.
+function proof(fact, source, file) {
+  const kind = fact.sum ? 'sum' : fact.cell ? 'cell' : 'pointer';
+  return {
+    kind, selector: clean(fact[kind]),
+    ...(source?.numeric && { value: source.value }),
+    ...(fact.sum && file?.table?.valid && { rows: file.table.rows.length - 1 }),
+  };
+}
+
+export function compareFacts(facts, files, report, includeEvidence = false) {
   const results = [];
   for (const fact of facts) {
-    const source = resolveSource(fact, files.get(fact.from));
+    const file = files.get(fact.from);
+    const source = resolveSource(fact, file);
     const info = { fact: fact.id, source: fact.from };
+    if (includeEvidence) info.evidence = proof(fact, source, file);
     if (!source) {
       report(fact.from, 'fact-source', {}, 'Cannot read the source for ' + fact.id + '.', info);
-      results.push({ ...info, status: 'unavailable' });
+      for (const target of targetFiles(fact)) results.push({ ...info, target, count: 0, status: 'unavailable' });
       continue;
     }
     const [left, right] = fact.match.split('{value}');
     for (const path of targetFiles(fact)) {
       const target = files.get(path);
-      let count = 0, mismatch = 0;
+      let count = 0, mismatch = 0, first;
       for (const row of target?.rows ?? []) {
         if (row.example) continue;
         for (const { actual, at } of claims(row.text, left, right, source.numeric, source.value)) {
           const num = source.numeric && actual != null && decimal(actual.replace(/^\u2212/, '-'));
           count++;
+          if (includeEvidence && !first) first = row.location ? { location: clean(row.location) } :
+            { line: row.line, column: at + 1 };
           if (source.numeric ? num && display(num) === source.value : actual === source.value) continue;
           mismatch++;
           // Only expose numeric evidence. A pointer could reference a private string.
@@ -92,7 +107,7 @@ export function compareFacts(facts, files, report) {
       if (!count) {
         report(path, 'fact-missing', {}, fact.id + (target ? ' — no matching claim.' : ' — target file missing.'), info);
       }
-      results.push({ ...info, target: path, count, status: !count ? 'missing' : mismatch ? 'mismatch' : 'match' });
+      results.push({ ...info, target: path, count, ...(first && { first }), status: !count ? 'missing' : mismatch ? 'mismatch' : 'match' });
     }
   }
   return results;

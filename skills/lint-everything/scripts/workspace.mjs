@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { clean, configFile, isMarkdown, limits, stubs, supported } from './catalog.mjs';
 import { parents } from './engine.mjs';
+import { uniqueId } from './author.mjs';
 import { glob, targetFiles, validate } from './config.mjs';
 import { readJson } from './data.mjs';
 
@@ -177,6 +178,22 @@ export function workspace(args) {
       if (!supported(file)) throw new Error('Unsupported input — ' + clean(file));
       if (exclude(file)) throw new Error('Input excluded by config — ' + clean(file));
       chosen.add(file);
+    }
+  }
+  if (args.compare) {
+    if (folders.length || !chosen.size)
+      throw new Error('--from requires explicit target files, not directories.');
+    const from = relative(root, args.root ? args.compare.from : path.resolve(args.compare.from));
+    if (chosen.has(from)) throw new Error('Choose a source separate from the target files.');
+    if (exclude(from)) throw new Error('Source excluded by config — ' + clean(from));
+    if (['fact-source', 'fact-missing', 'fact-mismatch'].some(id => config.rules[id] === 'off'))
+      throw new Error('The project disables a comparison rule. Review it or use --no-config for a separate comparison.');
+    const targets = [...chosen].filter(p => !config.facts.some(f =>
+      f.from === from && f.match === args.compare.match && f.sum === args.compare.sum &&
+      f.cell === args.compare.cell && f.pointer === args.compare.pointer && targetFiles(f).includes(p)));
+    if (targets.length) {
+      const fact = { id: uniqueId(config, 'fact'), ...args.compare, from, in: targets };
+      config = validate({ ...config, facts: [...config.facts, fact] });
     }
   }
   if (folders.length) {

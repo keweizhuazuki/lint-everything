@@ -28,14 +28,16 @@ function changeSelector() {
   if (!source) return;
   const kind = selectorKind(source.path);
   $('selector-label').textContent = options.t[kind];
-  const picks = selectors(source);
-  fill($('selectors'), picks);
+  const choices = options.hints.get(source.path)?.choices;
+  const picks = choices ? choices.map(item => item.address) : selectors(source);
+  if (choices) $('selectors').replaceChildren(...choices.map(item => new Option(item.label, item.address)));
+  else fill($('selectors'), picks);
   field('selector').value = picks.length === 1 ? picks[0] : '';
   field('selector').placeholder = { sum: 'signups', pointer: '/version', cell: 'Summary!B4' }[kind];
 }
 function changeTemplate() {
   const target = findFile(value('target'));
-  const picks = templates(target?.content);
+  const picks = options.hints.get(target?.path)?.templates ?? templates(target?.content);
   fill($('claim-options'), picks);
   field('match').value = picks.length === 1 ? picks[0] : '';
   field('match').placeholder = options.lang === 'zh' ? '注册总数为 {value} 人' : 'Signups: {value}';

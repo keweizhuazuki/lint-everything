@@ -3,9 +3,9 @@ import { scan } from './engine.mjs';
 import { workspace } from './workspace.mjs';
 import { demo } from './demo.mjs';
 
-async function inspect(input, strict, contexts) {
+async function inspect(input, { strict, evidence }, contexts) {
   const report = await scan(input.files, {
-    config: input.config, strict, exists: input.exists, contexts,
+    config: input.config, strict, evidence, exists: input.exists, contexts,
     inflate: (bytes, size) => inflateRawSync(bytes, { maxOutputLength: Math.max(1, size) }),
   });
   if (input.ignored?.length) {
@@ -46,14 +46,14 @@ function difference(before, after, contexts, base, strict) {
 }
 
 export async function run(args) {
-  if (args.demo) return inspect(demo(args.fixed), args.strict);
-  if (args.since === undefined) return inspect(workspace(args), args.strict);
+  if (args.demo) return inspect(demo(args.fixed), args);
+  if (args.since === undefined) return inspect(workspace(args), args);
   if (args.paths?.some(p => p !== '.' && p !== './') || args.config === '-')
     throw new Error('--since compares whole projects. Omit paths and stdin or use --root.');
   const options = { ...args, paths: [] };
   const contexts = new WeakMap();
   const base = workspace({ ...options, revision: args.since });
-  const before = await inspect(base, args.strict, contexts);
-  const after = await inspect(workspace(options), args.strict, contexts);
+  const before = await inspect(base, args, contexts);
+  const after = await inspect(workspace(options), args, contexts);
   return difference(before, after, contexts, base.commit, args.strict);
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { comparisonSuggested, selectors, selectorKind, templates, uniqueId } from '../skills/lint-everything/scripts/author.mjs';
+import { comparisonSuggested, officeHints, selectors, selectorKind, templates, uniqueId } from '../skills/lint-everything/scripts/author.mjs';
 import { scan } from '../skills/lint-everything/scripts/engine.mjs';
 
 test('a no-config CSV and memo produce an editable, working fact', async () => {
@@ -33,6 +33,17 @@ test('offer comparisons for reports and data without interrupting a code check',
   assert.equal(comparisonSuggested(['package.json', 'README.md', 'tsconfig.base.json']), false);
   assert.equal(comparisonSuggested(['data.csv', 'main.py']), false);
   assert.deepEqual(selectors({ path: 'data.jsonc', content: '{ /* amount */ "sum": 42, }' }), ['/sum']);
+});
+
+test('limit local Office suggestions to numeric addresses or single-claim templates', () => {
+  const cells = new Map([['汇总!A1', 'private'], ['汇总!B1', 72], ['汇总!C1', 118]]);
+  assert.deepEqual(officeHints({ cells }).choices, [
+    { address: '汇总!B1', label: '72' }, { address: '汇总!C1', label: '118' },
+  ]);
+  const rows = ['Overview', 'Signups: 128', 'Signups: 119', 'Two figures 1 and 2'].map(text => ({ text }));
+  assert.deepEqual(officeHints({ rows }).templates, ['Signups: {value}']);
+  const many = new Map(Array.from({ length: 200 }, (_, i) => ['Sheet1!B' + (i + 1), i]));
+  assert.equal(officeHints({ cells: many }).choices.length, 80);
 });
 
 test('do not guess multi-value, URL or Office templates', () => {

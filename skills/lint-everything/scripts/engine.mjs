@@ -2,6 +2,7 @@ import { byName, clean, isOffice, isMarkdown, limits, rules, supported, version 
 import { validate, glob } from './config.mjs';
 import { jsonc, readJson, readTable } from './data.mjs';
 import { readOffice } from './office.mjs';
+import { officeHints } from './author.mjs';
 import { compareFacts } from './facts.mjs';
 import { checkFile } from './checks.mjs';
 import { markExamples } from './markdown.mjs';
@@ -93,6 +94,7 @@ export async function scan(inputs, options = {}) {
         emit('office-read');
         file = { path, rows: [], unreadable: true };
       }
+      if (options.officeHints && !file.unreadable) options.officeHints.set(path, officeHints(file));
     } else file = prepareText(content, path, emit);
     totalRows += file.rows.length;
     if (totalRows > 1000000) throw new Error('More than 1,000,000 rows. Narrow the scan.');
@@ -115,7 +117,7 @@ export async function scan(inputs, options = {}) {
   for (const path of support) {
     if (isMarkdown(path)) markExamples(files.get(path).rows, () => {});
   }
-  const facts = compareFacts(config.facts, files, report);
+  const facts = compareFacts(config.facts, files, report, options.evidence);
   findings.sort((a, b) => byName(a.path, b.path) || (a.line ?? 0) - (b.line ?? 0) ||
     byName(a.location ?? '', b.location ?? '') || (a.column ?? 0) - (b.column ?? 0) || byName(a.rule, b.rule));
   if (options.contexts) {

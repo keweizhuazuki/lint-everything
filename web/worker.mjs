@@ -9,9 +9,10 @@ self.onmessage = async ({ data: { id, files, configText } }) => {
       throw new Error('Config — ' + rule + ' · L' + pos.line + ':' + pos.column);
     }).value;
     if (!files.some(file => supported(file.path))) throw new Error('No supported files selected.');
-    const report = await scan(files, { config });
+    const hints = new Map();
+    const report = await scan(files, { config, evidence: true, officeHints: hints });
     if (!report.summary.files) throw new Error('No supported, included files to check.');
-    self.postMessage({ id, report });
+    self.postMessage({ id, report, hints });
   } catch (error) {
     self.postMessage({ id, error: error.message });
   }

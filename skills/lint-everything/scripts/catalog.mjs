@@ -54,7 +54,7 @@ const entries = [
 
 export const rules = Object.freeze(Object.fromEntries(entries.map(([id, severity, message, fix]) =>
   [id, Object.freeze({ id, severity, message, fix })])));
-export const version = '0.2.0';
+export const version = '0.3.0';
 export const configFile = '.lint-everything.json';
 
 export const limits = Object.freeze({

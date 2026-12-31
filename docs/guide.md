@@ -7,9 +7,9 @@
 [Open the playground](https://keweizhuazuki.github.io/lint-everything/) in a modern browser. The examples and selected files run in a Web Worker on this device. **Copy demo link** shares only a built-in example, its corrected state and language. It disappears for local files and edited samples.
 
 1. Choose **Check my files**. Select files from one folder together, including any local files your document links to. The browser sees file names, not their parent directories. For nested paths use the CLI.
-2. Choose **Compare numbers** or **Edit rules**. Pick the authoritative file, then a CSV/TSV column to sum, a JSON Pointer or a saved Excel cell such as `Summary!B4`. Edit the template to match a single line, with `{value}` replacing the value. For Word and PowerPoint, type the wording from the document.
+2. Choose **Compare numbers** or **Edit rules**. Pick the authoritative file, then a CSV/TSV column to sum, a JSON Pointer or a saved Excel cell such as `Summary!B4`. Edit the template to match a single line, with `{value}` replacing the value. For Word and PowerPoint, confirm the suggested wording or type it from the document. The editor can suggest up to 80 numeric Excel addresses and 25 short templates. You can enter a different address or template.
 3. Check suggestions before choosing **Apply & check**. They use a limited sample and can't determine whether a column is additive, or even whether it describes the same metric. You can also require or forbid a phrase. Use **Edit JSON** to work with multi-target rules.
-4. **Save rules** downloads the config. Put it in the project root as `.lint-everything.json` or include it with the same files on the next visit. Check the name after downloading, since browsers can rename dotfiles. **JSON** in the results panel downloads the report instead.
+4. **View details** shows the chosen selector, the computed number when applicable and the first claim in each document. Click a file to inspect it. **Save rules** downloads the config. Put it in the project root as `.lint-everything.json` or include it with the same files on the next visit. Check the name after downloading, since browsers can rename dotfiles. **JSON** in the results panel downloads the report instead.
 
 The playground accepts up to 128 files, 8 MiB per file and 64 MiB in total. Text must be UTF-8. Edits affect only an in-memory copy. Check downloaded files for sensitive paths, labels or numbers before sharing. Use the offline CLI for material that must stay on an isolated machine.
 
@@ -36,6 +36,8 @@ After installing as a dev dependency, use `npx lint-everything`. A project-local
 | `--since REF` | Compare complete snapshots and gate only new findings |
 | `--stdin-name memo.md -` | Read a document on stdin with a virtual path |
 | `--config checks.json` | Replace config discovery with a project-relative file |
+| `--from FILE` | Add one comparison for each explicit target file. Use a selector plus `--match` |
+| `--evidence` | Include source details and first-claim locations in text and JSON |
 | `--config -` | Supply config through stdin for a read-only, one-off review |
 | `--no-config` | Disable project config |
 | `--example` | Print a sample JSON config |
@@ -51,6 +53,31 @@ printf '%s\n' 'Draft [^1]' | npx lint-everything --stdin-name note.md -
 printf '%s' '{"checks":[{"id":"internal","files":"*.md","forbid":"draft.local","message":"Use a public link."}]}' |
   npx lint-everything --config - README.md
 ```
+
+## One-off comparisons
+
+From a clone of this repository, run the following example. It needs Node.js 22+ only.
+
+```sh
+node skills/lint-everything/scripts/lint.mjs --from examples/launch/signups.csv --sum signups --match "Signups: {value}" examples/launch/launch.md
+```
+
+```text
+SOURCE examples/launch/signups.csv · Σ signups · 2 rows = 118
+       → examples/launch/launch.md:3:10  ·  match  ·  1 claim
+```
+
+Replace the example with your own files. The source is a separate file. Choose one selector and give one or more target paths, or use `-` for a single document on stdin. Each target must contain at least one claim.
+
+| Source | Selector | Template |
+| --- | --- | --- |
+| CSV or TSV | `--sum signups` | `--match "Signups: {value}"` |
+| JSON or JSONC | `--pointer /release/version` | `--match "Version {value}"` |
+| Excel | `--cell 'Summary!B4'` | `--match "Total {value} units"` |
+
+Use single quotes for a literal exclamation mark in Bash or PowerShell. Windows Command Prompt uses double quotes. Paths resolve from the working directory or explicit `--root`. Direct comparisons keep active project rules and skip duplicate checks for the same target, source, selector and wording. If the project disables a comparison rule, review it first. An isolated check can use `--no-config`. For directories or Git snapshots use saved facts.
+
+`--from` enables `--evidence` automatically. In text and JSON it reveals selectors and numeric source values, including matches. Raw string values stay hidden. Only the first matching location is shown in the comparison summary. Mismatches are still listed individually in findings. A missing source produces a single diagnostic and marks every affected target unavailable.
 
 ## Project config
 
@@ -102,7 +129,7 @@ For [pre-commit](https://pre-commit.com/), add this repo entry under `repos`.
 
 ```yaml
 - repo: https://github.com/keweizhuazuki/lint-everything
-  rev: v0.2.0
+  rev: v0.3.0
   hooks:
     - id: lint-everything
 ```

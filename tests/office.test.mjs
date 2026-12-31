@@ -86,6 +86,21 @@ test('PPTX checks presentation order against an XLSX source with XML entities', 
   assert.deepEqual(ids(await office(input, config)), ['empty-file', 'fact-source']);
 });
 
+test('Office hints stay out of reports, while opt-in evidence records the first slide', async () => {
+  const officeHints = new Map();
+  const files = [
+    { path: 'slides.pptx', content: slides() },
+    { path: 's.xlsx', content: book('<c r="B2"><v>118</v></c>') },
+  ];
+  const config = { facts: [{ id: 'kpi', from: 's.xlsx', cell: 'Ops & QA!B2', in: 'slides.pptx', match: 'Signups: {value}' }] };
+  const r = await scan(files, { config, inflate, evidence: true, officeHints });
+  assert.deepEqual(officeHints.get('s.xlsx').choices, [{ address: 'Ops & QA!B2', label: '118' }]);
+  assert.ok(officeHints.get('slides.pptx').templates.includes('Signups: {value}'));
+  assert.deepEqual(r.facts[0].evidence, { kind: 'cell', selector: 'Ops & QA!B2', value: '118' });
+  assert.deepEqual(r.facts[0].first, { location: 'slide 1 ¶1' });
+  assert.doesNotMatch(JSON.stringify(r), /templates|choices|Signups:/);
+});
+
 test('Excel shared strings, error cells and broken formula references have cell locations', async () => {
   const r = await office({ 's.xlsx': book('<c t="s" r="A2"><v>0</v></c><c r="B2" t="e"><v>#REF!</v></c><c r="C2"><f>#REF!+1</f><v>1</v></c>') });
   assert.deepEqual(ids(r), ['placeholder', 'spreadsheet-error', 'spreadsheet-error']);

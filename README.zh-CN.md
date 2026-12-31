@@ -44,6 +44,17 @@ npx lint-everything docs/ --format prompt
 
 老项目可以先用 `--since HEAD` 只拦住新增的问题。它会比较两个完整快照，即使报告没动，只要数据源变了导致数字对不上，也能报出来。可与 `--staged` 组合，检查本次准备提交的内容。[六个公开仓库实测](docs/field-test.md)
 
+## 只核对一次，无需配置文件
+
+例如，核对周报里的人数和 CSV 的「新增」列，或同时核对 Word、PPT 与 Excel 的汇总单元格。
+
+```sh
+npx lint-everything --from 明细.csv --sum 新增 --match "注册总数为 {value} 人" 周报.md
+npx lint-everything --from stats.xlsx --cell '明细!B4' --match "注册总数为 {value} 人" 简报.docx 演示.pptx
+```
+
+把数字替换为 `{value}`，其余文字、空格和单位要和原文一致。程序会列出求和行数或单元格、计算值以及各文件中第一处表述的位置。每次核对都会检查所有匹配项，原件保持不变。
+
 ## 把改过一次的错写成规则
 
 可以在试用页点「保存规则」，也可以在项目根目录创建 `.lint-everything.json`。下面的规则要求简报和幻灯片里的注册人数与 Excel 的汇总值一致，并阻止文档带着预览站链接上线。
@@ -78,7 +89,7 @@ npx lint-everything docs/ --format prompt
 npx skills add keweizhuazuki/lint-everything --skill lint-everything
 ```
 
-也可以直接复制[技能目录](skills/lint-everything)，里面已包含检查程序。安装后可以这样交代任务。
+也可以[下载独立 Skill 压缩包](https://github.com/keweizhuazuki/lint-everything/releases/download/v0.3.0/lint-everything-skill-0.3.0.zip)，解压到 Agent 的技能目录。里面已包含检查程序。安装后可以这样交代任务。
 
 > 用 $lint-everything 检查这次发布材料。把简报和演示里的注册总数与 stats.xlsx 中的明细表 B4 核对。先列出问题和位置，保留原文件。
 
@@ -87,7 +98,7 @@ npx skills add keweizhuazuki/lint-everything --skill lint-everything
 在已有工作流的 checkout 步骤后加入以下内容。生产环境建议固定到审阅过的提交 SHA。
 
 ```yaml
-- uses: keweizhuazuki/lint-everything@v0.2.0
+- uses: keweizhuazuki/lint-everything@v0.3.0
   with:
     strict: 'true'
 ```

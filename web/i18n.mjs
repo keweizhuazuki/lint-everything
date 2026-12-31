@@ -1,5 +1,8 @@
 export const labels = {
   en: {
+    evidence: 'Comparison details', evidenceHelp: 'Choose a source or target to inspect it. Locations point to the first claim.',
+    details: 'View details', match: 'Matched', mismatch: 'Mismatch', missing: 'Missing claim', unavailable: 'Unavailable',
+    incomplete: 'Some comparisons did not pass', muted: 'Check the rule settings and comparison details before relying on the result.',
     pendingFact: 'Numbers not compared yet', verify: 'Choose a trusted source to verify a claim in your document.',
     compareNow: 'Compare numbers →', share: 'Copy demo link',
     builder: 'Build a check', builderHint: 'Choose a check or create one. Changes stay in this tab.',
@@ -41,6 +44,9 @@ export const labels = {
     editedHead: ['Check your edits.', 'See what changed.'],
   },
   zh: {
+    evidence: '核对依据', evidenceHelp: '点击数据源或目标文件即可查看。若有多处表述，会定位到第一处。',
+    details: '查看依据', match: '一致', mismatch: '不一致', missing: '缺少表述', unavailable: '来源不可用',
+    incomplete: '部分核对项未通过', muted: '请先检查规则设置和核对依据。',
     pendingFact: '数字待核对', verify: '请选择一份可信的数据源，再核对文档中的数字。', compareNow: '核对数字 →', share: '复制演示链接',
     builder: '配置检查规则', builderHint: '选择已有规则或创建一条新规则。改动只在本标签页生效。',
     which: '规则', create: '＋ 新建规则', type: '检查方式', compare: '核对数据', forbid: '禁止出现', require: '必须包含',

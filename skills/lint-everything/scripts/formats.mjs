@@ -48,6 +48,15 @@ function sarif(report) {
   };
 }
 
+export function sourceDescription(f, lang = 'en') {
+  const head = clean(f.source), e = f.evidence;
+  if (!e) return head;
+  const rows = e.rows === undefined ? '' : lang === 'zh' ?
+    ' · ' + e.rows + ' 行' : ' · ' + e.rows + (e.rows === 1 ? ' row' : ' rows');
+  const selector = e.kind === 'sum' ? 'Σ ' + e.selector : e.selector;
+  return head + ' · ' + selector + rows + (e.value === undefined ? '' : ' = ' + e.value);
+}
+
 export function format(report, type = 'text') {
   if (type === 'json') return JSON.stringify(report, null, 2);
   if (type === 'sarif') return JSON.stringify(sarif(report), null, 2);
@@ -62,6 +71,13 @@ export function format(report, type = 'text') {
     else if (type === 'prompt') lines.push(JSON.stringify(f));
     else lines.push(f.severity.toUpperCase().padEnd(6) + ' ' + where(f) + '  ' + f.rule,
       '       ' + f.message, '       → ' + f.fix, '');
+  }
+  if (type === 'text') {
+    for (const f of report.facts) if (f.evidence) {
+      const target = where({ path: f.target, ...f.first });
+      lines.push('SOURCE ' + sourceDescription(f),
+        '       → ' + target + '  ·  ' + f.status + '  ·  ' + f.count + (f.count === 1 ? ' claim' : ' claims'), '');
+    }
   }
   lines.push(summary(report));
   return lines.join('\n');

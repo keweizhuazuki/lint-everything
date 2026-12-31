@@ -85,6 +85,98 @@ test('a selected document discovers supporting data without scanning unrelated f
   assert.equal(json('records.csv').findings[0].rule, 'fact-mismatch');
 });
 
+test('a single command checks several documents while retaining project rules', t => {
+  const { write, json, run } = workspace(t);
+  write('records.csv', 'channel,people\nweb,72\nmobile,46\n');
+  write('reports/launch.md', 'Signups: 128\n');
+  write('brief.txt', 'Signups: 118\n');
+  write('.lint-everything.json', JSON.stringify({ checks: [
+    { id: 'fact-1', files: '*.txt', require: 'Approved', message: 'Confirm approval.' },
+  ] }));
+  const options = ['--from', './records.csv', '--sum', 'people', '--match', 'Signups: {value}'];
+  const result = json(...options, 'reports/launch.md', 'brief.txt');
+  assert.equal(result.exitCode, 1);
+  assert.deepEqual(result.support, ['records.csv']);
+  assert.deepEqual(result.facts.map(f => f.status), ['mismatch', 'match']);
+  assert.deepEqual(result.findings.map(f => f.rule), ['fact-1', 'fact-mismatch']);
+  assert.equal(result.facts[1].fact, 'fact-2');
+  assert.equal(result.findings[1].expected, '118');
+  assert.equal(json(...options, '--no-config', 'brief.txt').exitCode, 0);
+  const stdin = run([...options, '--stdin-name', 'notes.md', '-'], 'Signups: 118');
+  assert.equal(stdin.status, 0);
+  write('reports/launch.md', 'Signups: 118');
+  assert.equal(json(...options, 'reports/launch.md').exitCode, 0);
+  assert.equal(json('reports/launch.md').facts.length, 0);
+});
+
+test('one-off comparisons validate selector, source, scope and wording before running', t => {
+  const { json, write } = workspace(t);
+  write('memo.md', 'Total 123');
+  write('a.csv', 'amount\n123');
+  const options = ['--from', 'a.csv', '--sum', 'amount', '--match', 'Total {value}'];
+  assert.equal(json(...options).exitCode, 2);
+  assert.equal(json(...options, '.').exitCode, 2);
+  assert.equal(json(...options, '--demo').exitCode, 2);
+  assert.equal(json(...options, '--staged').exitCode, 2);
+  assert.equal(json(...options, '--since', 'HEAD').exitCode, 2);
+  assert.equal(json(...options, '--cell', 'Sheet!A1', 'memo.md').exitCode, 2);
+  assert.equal(json(...options, '--sum', 'amount', 'memo.md').exitCode, 2);
+  assert.equal(json(...options, '--from', 'b.csv', 'memo.md').exitCode, 2);
+  assert.equal(json(...options, 'a.csv').exitCode, 2);
+  assert.equal(json(...options.slice(2), 'memo.md').exitCode, 2);
+  assert.equal(json(...options.slice(0, 4), 'memo.md').exitCode, 2);
+  assert.equal(json(...options.slice(0, 5), '{value}', 'memo.md').exitCode, 2);
+  assert.equal(json('--from', '../outside.csv', ...options.slice(2), 'memo.md').exitCode, 2);
+  assert.equal(json('--from', 'missing.csv', ...options.slice(2), 'memo.md').findings[0].rule, 'fact-source');
+  assert.equal(json('--from', 'a.csv', '--pointer', '/x', '--match', 'Total {value}', 'memo.md').exitCode, 2);
+});
+
+test('one-off JSON pointers check claims under an explicit root and keep string values private', t => {
+  const { json, write } = workspace(t);
+  write('包/summary.json', '{"release":"secret-string"}');
+  write('包/简报.md', '当前版本为 draft-string');
+  const options = ['--root', '包', '--from', 'summary.json', '--pointer', '/release',
+    '--match', '当前版本为 {value}', '简报.md'];
+  const result = json(...options);
+  assert.equal(result.exitCode, 1);
+  assert.doesNotMatch(JSON.stringify(result), /secret-string|draft-string/);
+  write('包/简报.md', '当前版本为 secret-string');
+  assert.equal(json(...options).exitCode, 0);
+});
+
+test('evidence identifies the source calculation and first claim only when requested', t => {
+  const { json, write, run } = workspace(t);
+  write('rows.csv', 'id,amount\na,0.1\nb,0.2\n');
+  write('brief.md', 'Summary\nTotal: 0.3\nTotal: 0.30\n');
+  const fact = { id: 'sum', from: 'rows.csv', sum: 'amount', in: 'brief.md', match: 'Total: {value}' };
+  write('.lint-everything.json', JSON.stringify({ facts: [fact] }));
+  assert.equal(json().facts[0].evidence, undefined);
+  const r = json('--evidence');
+  assert.equal(r.exitCode, 0);
+  assert.deepEqual(r.facts[0].evidence, { kind: 'sum', selector: 'amount', rows: 2, value: '0.3' });
+  assert.deepEqual(r.facts[0].first, { line: 2, column: 8 });
+  assert.equal(r.facts[0].count, 2);
+  const text = run(['--evidence']).stdout;
+  assert.match(text, /rows\.csv · Σ amount · 2 rows = 0\.3/);
+  assert.match(text, /brief\.md:2:8 .*match .*2 claims/);
+  assert.doesNotMatch(run(['--evidence', '-f', 'prompt']).stdout, /0\.3|amount/);
+  const options = ['--from', 'rows.csv', '--sum', 'amount', '--match', 'Total: {value}', 'brief.md'];
+  assert.equal(json(...options).facts.length, 1);
+  write('.lint-everything.json', JSON.stringify({ rules: { 'fact-mismatch': 'off' } }));
+  assert.equal(json(...options).exitCode, 2);
+  assert.equal(json('--no-config', ...options).exitCode, 0);
+});
+
+test('an unavailable source counts every affected target with one diagnostic', t => {
+  const { write, json } = workspace(t);
+  write('one.md', 'Count 1');
+  write('two.md', 'Count 2');
+  const r = json('--from', 'gone.csv', '--sum', 'n', '--match', 'Count {value}', 'one.md', 'two.md');
+  assert.equal(r.findings.length, 1);
+  assert.deepEqual(r.facts.map(f => [f.target, f.status]), [['one.md', 'unavailable'], ['two.md', 'unavailable']]);
+  assert.equal(r.facts[0].evidence.value, undefined);
+});
+
 test('one-off fact checks can read config from stdin without creating a project file', t => {
   const { write, run, json } = workspace(t);
   write('source.csv', 'count\n17');
