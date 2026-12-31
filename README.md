@@ -1,12 +1,14 @@
 # Lint Everything
 
-[中文说明](README.zh-CN.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [Rule guide](docs/guide.md) · [Suggest a check](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
+[**Try the playground →**](https://keweizhuazuki.github.io/lint-everything/) · [中文说明](README.zh-CN.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [Rule guide](docs/guide.md) · [Suggest a check](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
 
 **Catch the mistakes that survive a green build.** Check AI-generated reports, slides, spreadsheets, docs and code before handing them off. Runs locally with Node.js 22+. No model, API key or runtime dependencies.
 
-![The report claims 128 signups. The CSV contains 72 web and 46 mobile signups. Lint Everything flags the mismatch on line 3.](docs/receipt.svg)
+[![The report claims 128 signups. The CSV contains 72 web and 46 mobile signups. Lint Everything flags the mismatch on line 3.](docs/receipt.svg)](https://keweizhuazuki.github.io/lint-everything/)
 
 ## Try it in 30 seconds
+
+[Edit the report in your browser](https://keweizhuazuki.github.io/lint-everything/) or run the CLI. The playground checks files on your device.
 
 ```sh
 npx -y github:keweizhuazuki/lint-everything --demo

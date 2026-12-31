@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Catch mismatched numbers, missing scripts and broken references across reports, slides, code and spreadsheets. Try Lint Everything locally in your browser.">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Lint Everything · Check AI deliverables locally</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3zm7 0v6h6M9 13h6m-6 4h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v4m0 3v.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.11.79-.25.79-.56v-2.13c-3.2.7-3.88-1.35-3.88-1.35-.52-1.32-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14v3.12c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="34" height="34">Lint Everything</a>
+      <a id="version" class="version" href="https://github.com/keweizhuazuki/lint-everything/releases"></a>
+      <div class="spacer"></div>
+      <a class="guide" href="https://github.com/keweizhuazuki/lint-everything/blob/main/docs/guide.md" data-t="guide">Guide</a>
+      <button id="lang" class="plain">中文</button>
+      <a class="button dark" href="https://github.com/keweizhuazuki/lint-everything"><svg><use href="#i-github"/></svg>GitHub<svg class="arrow"><use href="#i-open"/></svg></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <h1 id="headline">The report says <em>128.</em><br>The data says <strong>118.</strong></h1>
+      <div class="lead">
+        <p data-t="intro">Check AI-generated documents, data and code against each other before you ship.</p>
+        <a class="link" href="#install"><span data-t="install">Get the CLI or Agent Skill</span> <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="workbench" aria-label="Lint playground" id="play">
+      <div class="scenarios">
+        <div id="scenarios" role="group" aria-label="Sample">
+          <button data-sample="report" data-t="report">Report &amp; CSV</button>
+          <button data-sample="scripts" data-t="scripts">README &amp; code</button>
+          <button data-sample="copy" data-t="copy">Draft review</button>
+        </div>
+        <div class="spacer"></div>
+        <button id="load" class="button light"><svg><use href="#i-plus"/></svg><span data-t="load">Check my files</span></button>
+        <input id="upload" type="file" multiple hidden>
+      </div>
+      <div class="panel" id="panel">
+        <div class="workspace">
+          <div class="files" id="files" role="group" aria-label="Files"></div>
+          <div id="code" class="code">
+            <div id="gutter" aria-hidden="true">1</div>
+            <textarea id="editor" aria-label="Document" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+            <div class="binary" id="binary" hidden></div>
+          </div>
+          <div class="tools">
+            <button id="reset" class="plain"><svg><use href="#i-reset"/></svg><span data-t="reset">Reset</span></button>
+            <button id="editrules" class="plain"><span aria-hidden="true">{ }</span><span data-t="rules">Edit rules</span></button>
+            <div class="spacer"></div>
+            <button id="fixed" class="button dark"><svg><use href="#i-check"/></svg><span data-t="fixed">Show corrected</span></button>
+          </div>
+        </div>
+        <aside class="results">
+          <div class="result-head"><b data-t="findings">Findings</b><div class="spacer"></div><span id="status" role="status" aria-live="polite"></span></div>
+          <div id="issues"></div>
+          <div class="tools">
+            <button id="copyfix" class="plain"><svg><use href="#i-copy"/></svg><span data-t="prompt">Copy fix prompt</span></button>
+            <div class="spacer"></div>
+            <button id="save" class="plain"><svg><use href="#i-save"/></svg>JSON</button>
+          </div>
+        </aside>
+      </div>
+      <div class="under">
+        <span><svg><use href="#i-lock"/></svg><span data-t="privacy">Local to this tab. Files never leave your device.</span></span>
+        <span id="detail"></span>
+      </div>
+      <p id="notice" role="alert" hidden></p>
+      <noscript>Enable JavaScript to run the local checker or use the CLI on GitHub.</noscript>
+    </section>
+    <section id="install">
+      <div>
+        <h2 data-t="take">Run the same checks in your project.</h2>
+        <p data-t="runtime">Node.js 22+ · No runtime dependencies · MIT</p>
+      </div>
+      <div class="snippets">
+        <div id="snippets" role="group" aria-label="Installation method">
+          <button data-mode="cli">CLI</button><button data-mode="skill">Agent Skill</button><button data-mode="action">GitHub Action</button>
+        </div>
+        <div class="command"><pre id="snippet"></pre><button class="plain" id="copycmd" aria-label="Copy"><svg><use href="#i-copy"/></svg></button></div>
+        <p id="hint"></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="https://github.com/keweizhuazuki/lint-everything" data-t="source">Source on GitHub</a>
+    <a href="https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml" data-t="suggest">Suggest a check</a>
+    <a href="https://github.com/keweizhuazuki/lint-everything/blob/main/SECURITY.md" data-t="security">Privacy</a>
+  </footer>
+  <div class="toast" role="status" id="toast" hidden></div>
+</body>
+</html>

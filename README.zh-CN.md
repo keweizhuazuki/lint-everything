@@ -1,14 +1,16 @@
 # Lint Everything
 
-[English](README.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [规则手册](docs/guide.md) · [提议新规则](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
+[**直接试用 →**](https://keweizhuazuki.github.io/lint-everything/?lang=zh) · [English](README.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [规则手册](docs/guide.md) · [提议新规则](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
 
 **给 AI 生成的交付物加上最后一道检查。** 代码能跑，报告里的人数却可能写错。Lint Everything 能把报告、演示文稿里的数字和你指定的数据源逐一核对，也能找出失效链接、残留占位符和不存在的命令。
 
-![报告写了 128 人，CSV 里网站 72 人、移动端 46 人，合计 118 人。工具定位到报告第 3 行。](docs/receipt.svg)
+[![报告写了 128 人，CSV 里网站 72 人、移动端 46 人，合计 118 人。工具定位到报告第 3 行。](docs/receipt.svg)](https://keweizhuazuki.github.io/lint-everything/?lang=zh)
 
 ## 30 秒试用
 
-需要 Node.js 22 或更高版本。首次下载需要网络，安装后可以离线运行，无需模型、API 密钥或其他运行时依赖。
+可以先[打开中文试用页](https://keweizhuazuki.github.io/lint-everything/?lang=zh)，改动数据，看看哪些问题会被拦住。文件只在浏览器本地处理。
+
+命令行需要 Node.js 22 或更高版本。首次下载需要网络，安装后可以离线运行，无需模型、API 密钥或其他运行时依赖。
 
 ```sh
 npx -y github:keweizhuazuki/lint-everything --demo

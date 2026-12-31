@@ -10,7 +10,7 @@ export function demo(fixed = false, language = 'en') {
     '',
     label + total + labelEnd,
     '',
-    '[' + (zh ? '查看每日数据' : 'See daily counts') + '](' + link + ')',
+    '[' + (zh ? '查看渠道明细' : 'See channel counts') + '](' + link + ')',
   ];
   if (!fixed) memo.push('', (zh ? '来源' : 'Source') + ' · turn' + '0search3');
   return {
