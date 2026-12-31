@@ -69,6 +69,42 @@ function position(text, index, offset) {
   return { line: offset + before.split('\n').length, column: index - before.lastIndexOf('\n') };
 }
 
+// Replace comments and trailing commas with spaces rather than deleting them.
+// Diagnostics must refer to the original UTF-16 columns and physical lines.
+export function jsonc(text) {
+  let out = '', start = 0, inside = false, last = -1, before = -1;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inside) {
+      if (c === '\\') i++;
+      else if (c === '"') { inside = false; last = i; }
+      continue;
+    }
+    if (c === '"') { inside = true; continue; }
+    if (c === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
+      const block = text[i + 1] === '*';
+      let end = text.indexOf(block ? '*/' : '\n', i + 2);
+      if (block && end === -1) return text; // Leave a syntax error visible.
+      if (end === -1) end = text.length;
+      else if (block) end += 2;
+      out += text.slice(start, i) + text.slice(i, end).replace(/[^\n]/g, ' ');
+      start = end;
+      i = end - 1;
+      continue;
+    }
+    if (/\s/.test(c)) continue;
+    if ((c === ']' || c === '}') && text[last] === ',' && before >= 0 && !'[,{:'.includes(text[before])) {
+      if (last >= start) {
+        out += text.slice(start, last) + ' ';
+        start = last + 1;
+      } else out = out.slice(0, last) + ' ' + out.slice(last + 1);
+    }
+    before = last;
+    last = i;
+  }
+  return out + text.slice(start);
+}
+
 // JSON.parse validates syntax. A token walk also detects overwritten keys, including escaped names.
 export function readJson(text, report, offset = 0) {
   let value;

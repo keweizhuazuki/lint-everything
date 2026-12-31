@@ -60,6 +60,23 @@ test('prefixes and suffixes including Chinese units', async () => {
   assert.deepEqual(ids(await claim('Count: 118 people', undefined, { match: 'Count: {value} seats' })), ['fact-missing']);
 });
 
+test('numeric labels reject unit changes, incomplete repeats and partial values', async () => {
+  for (const text of ['118k', '118%', '118e2', '118.2', '118万', 'N/A', '']) {
+    const r = await claim('Count: 118\nCount: ' + text);
+    assert.equal(r.exitCode, 1, text);
+    assert.equal(r.facts[0].count, 2);
+  }
+  assert.equal((await claim('Count: 118%', undefined, { match: 'Count: {value}%' })).exitCode, 0);
+  assert.equal((await claim('Count: −1', 'count\n-1')).exitCode, 0);
+});
+
+test('a version in a repeated claim cannot match a longer version by prefix', async () => {
+  const facts = [{ id: 'v', from: 'version.json', pointer: '/v', in: 'guide.md', match: 'Version {value}' }];
+  const r = await check({ 'version.json': '{"v":"1.2"}', 'guide.md': 'Version 1.2\nVersion 1.20' }, { facts });
+  assert.deepEqual(ids(r), ['fact-mismatch']);
+  assert.equal(r.findings[0].line, 2);
+});
+
 test('JSON pointers resolve escaped keys, distinguish wrong strings, and redact values', async () => {
   const source = { 'x.json': '{"a/b":{"~key":["private-string",42]}}' };
   const facts = [{ id: 'sku', from: 'x.json', pointer: '/a~1b/~0key/0', in: 'post.md', match: 'SKU {value}' }];

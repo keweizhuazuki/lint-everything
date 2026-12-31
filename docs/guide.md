@@ -22,6 +22,7 @@ After installing as a dev dependency, use `npx lint-everything`. A project-local
 | `docs/ brief.docx` | Limit the scan to named paths |
 | `--root reports .` | Resolve paths and config inside `reports` |
 | `--staged` | Scan the full Git index from the repository root, including unchanged tracked files |
+| `--since REF` | Compare complete snapshots and gate only new findings |
 | `--stdin-name memo.md -` | Read a document on stdin with a virtual path |
 | `--config checks.json` | Replace config discovery with a project-relative file |
 | `--config -` | Supply config through stdin for a read-only, one-off review |
@@ -69,6 +70,19 @@ Use `.lint-everything.json` at the scan root. A single directory argument with i
 
 A partial scan activates facts that touch any requested file or folder. Other participants and the nearest package manifest can be read as supporting inputs. Those files are used for parsing and comparisons. General pattern checks run on selected files. A full-root scan also detects absent targets.
 
+## Incremental adoption
+
+```sh
+npx lint-everything --since HEAD
+npx lint-everything --staged --since HEAD --strict
+```
+
+Run at a Git root. The first compares the working tree to a local commit, including untracked, unignored files. The second compares the staged snapshot to that commit. Both sides are scanned completely, so a new broken link or stale number can surface in an unchanged document. There is no saved baseline file. Ordinary scans still show everything.
+
+Comparisons match the path, rule, severity, diagnosis, repair, Office location where available and line content when present. Moving the same line is usually quiet. Editing that line or adding a duplicate can create a new finding. Config is read independently from each snapshot. Review policy changes and check `comparison.existing`, `resolved` and `added` in JSON. The `findings` array and warning/error counts cover additions only. `facts` still describes all current comparisons.
+
+For a pull request checkout, use `fetch-depth: 0` or fetch the specific base commit first. Set the action input `since` to the base SHA. Unknown or unavailable commits fail with exit 2. This mode uses the whole repository. It cannot be combined with a path filter or stdin.
+
 ## Automation
 
 For a GitHub Actions job, run the action after checkout with read-only contents permission. The action resolves `path` and `config` from the checkout root. It accepts one path, `strict: 'true'` or `'false'` and an optional config path. Outputs are `files`, `errors` and `warnings`. Protect policy files through code review.
@@ -77,7 +91,7 @@ For [pre-commit](https://pre-commit.com/), add this repo entry under `repos`.
 
 ```yaml
 - repo: https://github.com/keweizhuazuki/lint-everything
-  rev: v0.1.0
+  rev: v0.2.0
   hooks:
     - id: lint-everything
 ```
@@ -108,7 +122,7 @@ The API accepts unique relative paths and either UTF-8 strings or `Uint8Array` b
 - **Discovery** uses Git's tracked and unignored file list inside worktrees. A plain folder is traversed directly. Standard output and dependency directories such as `node_modules`, `dist`, `build`, `vendor` and `.venv` are skipped. Directory walks omit symbolic links. Explicit unsupported paths fail. Unsupported files in a directory appear in the JSON `skipped` list. Ignored paths and excluded directories do not.
 - **Text** must be UTF-8. Built-ins inspect common source, prose, configuration and data extensions. Most source languages get pattern checks only. These checks complement language-specific tools. Read the [extension list and limits](../skills/lint-everything/scripts/catalog.mjs).
 - **Markdown** supports common inline and definition-style relative links. Absolute paths, paths outside the scan root, remote URLs and anchor validity are out of scope. Fenced examples are excluded from citation, placeholder, link and fact checks. npm script checks include examples and use the nearest available manifest. Skill checks cover common YAML frontmatter patterns only.
-- **Data** uses strict JSON and line-oriented JSON, comma-delimited CSV or tab-delimited TSV with a header. CSV sums use exact signed decimal arithmetic and accept grouped thousands. Decimal points use `.`. A blank, nonnumeric or ambiguous input cannot establish a sum. JSON numbers and XLSX numeric cells use JavaScript number precision. Match the unformatted value. Do not infer dates, units or percentages.
+- **Data** uses strict JSON and line-oriented JSON, JSONC for `*.jsonc`, TypeScript and JavaScript configs, [VS Code settings](https://code.visualstudio.com/Docs/languages/json) and [Dev Containers](https://containers.dev/overview.html), comma-delimited CSV or tab-delimited TSV with a header. CSV sums use exact signed decimal arithmetic and accept grouped thousands. Decimal points use `.`. A blank, nonnumeric or ambiguous input cannot establish a sum. JSON numbers and XLSX numeric cells use JavaScript number precision. Match the unformatted value. Do not infer dates, units or percentages.
 - **Office** reads standard UTF-8 XML parts from unencrypted DOCX, PPTX and XLSX packages. Word paragraphs, headers, footers, slide paragraphs, shared strings, common cell errors and cached values are covered. ZIP64, legacy binary Office, encrypted packages, charts, speaker notes, screenshots, OCR, rendering and recalculation are outside scope. A formula cache may be stale.
 - **Limits** include 5,000 inputs, 8 MiB per file, 64 MiB total input, 256 KiB config, 250,000 text lines per file, 500,000 CSV fields, 1,000 findings, 4,096 ZIP entries, 16 MiB per XML part and 48 MiB of inspected XML per package. Split larger jobs. Prefer a narrow review in an isolated directory for untrusted files.
 - **Privacy** covers local processing. Paths, numeric comparisons, sheet names and configured hints are included in output. Read [SECURITY.md](../SECURITY.md) before sharing reports.

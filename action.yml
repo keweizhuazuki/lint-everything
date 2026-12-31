@@ -17,6 +17,10 @@ inputs:
     description: Relative path to a JSON config, or leave empty for automatic discovery
     required: false
     default: ''
+  since:
+    description: Compare the whole checkout to this local Git commit and report new findings only
+    required: false
+    default: ''
 outputs:
   errors:
     description: Number of error findings

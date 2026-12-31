@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { inflateRawSync } from 'node:zlib';
 import { clean, rules, version } from './catalog.mjs';
 import { exampleConfig } from './config.mjs';
-import { demo } from './demo.mjs';
-import { scan } from './engine.mjs';
+import { run } from './run.mjs';
 import { format } from './formats.mjs';
-import { workspace } from './workspace.mjs';
 
 const help = `Lint Everything v${version} — check the handoff before you ship it
 
@@ -23,6 +20,7 @@ Options
       --no-config     Skip project config
       --stdin-name P  Interpret - as P (default stdin.md)
       --staged        Check the full Git index, including staged sources
+      --since REF     Gate only new findings vs a complete local Git commit
       --demo          Run the built-in example with three real failures
       --fixed         Use the corrected demo
       --example       Print an example .lint-everything.json
@@ -38,7 +36,7 @@ const flag = { type: 'boolean' }, arg = { type: 'string' };
 const options = {
   help: { ...flag, short: 'h' }, version: { ...flag, short: 'v' }, format: { ...arg, short: 'f' },
   demo: flag, fixed: flag, example: flag, strict: flag, explain: arg, rules: flag,
-  root: arg, config: arg, 'no-config': flag, 'stdin-name': arg, staged: flag,
+  root: arg, config: arg, 'no-config': flag, 'stdin-name': arg, staged: flag, since: arg,
 };
 
 let output;
@@ -57,22 +55,14 @@ async function main() {
   }
   if (!['text', 'json', 'github', 'sarif', 'prompt'].includes(output)) throw new Error('Unknown output format.');
   if (v.fixed && !v.demo) throw new Error('--fixed requires --demo.');
-  if (v.demo && (paths.length || v.config || v.staged || v.root || v['stdin-name']))
+  if (v.demo && (paths.length || v.config || v.staged || v.since !== undefined || v.root || v['stdin-name']))
     throw new Error('--demo is self-contained. Remove file options.');
   if (v.config !== undefined && v['no-config']) throw new Error('Choose --config or --no-config.');
   if (v['stdin-name'] !== undefined && !paths.includes('-')) throw new Error('--stdin-name requires -.');
-  const input = v.demo ? demo(v.fixed) : workspace({
-    paths, config: v.config, noConfig: v['no-config'], root: v.root,
-    staged: v.staged, stdinName: v['stdin-name'],
+  const report = await run({
+    paths, config: v.config, noConfig: v['no-config'], root: v.root, demo: v.demo, fixed: v.fixed,
+    staged: v.staged, stdinName: v['stdin-name'], since: v.since, strict: v.strict,
   });
-  const report = await scan(input.files, {
-    config: input.config, strict: v.strict, exists: input.exists,
-    inflate: (bytes, size) => inflateRawSync(bytes, { maxOutputLength: Math.max(1, size) }),
-  });
-  if (input.ignored?.length) {
-    report.skipped = [...new Set([...report.skipped, ...input.ignored])].sort();
-    report.summary.skipped = report.skipped.length;
-  }
   console.log(format(report, output));
   process.exitCode = report.exitCode;
 }

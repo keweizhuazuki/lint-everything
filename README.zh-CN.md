@@ -25,6 +25,7 @@ npx -y github:keweizhuazuki/lint-everything --demo --fixed
 npm install --save-dev github:keweizhuazuki/lint-everything
 npx lint-everything .
 npx lint-everything --staged
+npx lint-everything --since HEAD
 npx lint-everything docs/ --format prompt
 ```
 
@@ -36,6 +37,8 @@ npx lint-everything docs/ --format prompt
 | 代码、Agent Skill | 省略实现的注释、只运行个别测试的标记、合并冲突、技能名称与说明 |
 
 默认有错误会返回 1。加 `--strict` 后，警告也会拦截交付。读取失败或配置无效等情况返回 2。`--staged` 按 Git 索引中的完整内容检查，工作区里未暂存的改动不会改变结果。
+
+老项目可以先用 `--since HEAD` 只拦住新增的问题。它会比较两个完整快照，即使报告没动，只要数据源变了导致数字对不上，也能报出来。可与 `--staged` 组合，检查本次准备提交的内容。[六个公开仓库实测](docs/field-test.md)
 
 ## 把改过一次的错写成规则
 
@@ -80,7 +83,7 @@ npx skills add keweizhuazuki/lint-everything --skill lint-everything
 在已有工作流的 checkout 步骤后加入以下内容。生产环境建议固定到审阅过的提交 SHA。
 
 ```yaml
-- uses: keweizhuazuki/lint-everything@v0.1.0
+- uses: keweizhuazuki/lint-everything@v0.2.0
   with:
     strict: 'true'
 ```

@@ -23,8 +23,11 @@ To check your own files, replace `--demo` with a path. The first download needs 
 npm install --save-dev github:keweizhuazuki/lint-everything
 npx lint-everything .
 npx lint-everything --staged
+npx lint-everything --since HEAD
 npx lint-everything docs/ --format prompt
 ```
+
+**Already have lint debt?** Run `--since HEAD` to gate only new findings. It compares both snapshots, so deleting an image or editing a CSV can break an unchanged document. [How it works](docs/guide.md#incremental-adoption) · [Six-repository field test](docs/field-test.md)
 
 ## What it catches
 
@@ -90,7 +93,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: keweizhuazuki/lint-everything@v0.1.0
+      - uses: keweizhuazuki/lint-everything@v0.2.0
         with:
           strict: 'true'
 ```

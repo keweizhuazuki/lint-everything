@@ -5,9 +5,10 @@ export function where(f) {
   return clean(f.path) + line + (f.location ? ' [' + clean(f.location) + ']' : '');
 }
 
-export function summary({ summary: s, exitCode, facts }) {
+export function summary({ summary: s, exitCode, facts, comparison }) {
   const count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-  return [exitCode ? 'FAIL' : 'PASS', count(s.files, 'file'), count(s.errors, 'error'), count(s.warnings, 'warning'),
+  return [(exitCode ? 'FAIL' : 'PASS') + (comparison ? ' (new findings)' : ''), count(s.files, 'file'), count(s.errors, 'error'), count(s.warnings, 'warning'),
+    ...(comparison ? [comparison.existing + ' existing', comparison.resolved + ' resolved'] : []),
     ...(s.support ? [s.support + ' supporting'] : []), ...(s.skipped ? [s.skipped + ' skipped'] : []),
     ...(facts.length ? [facts.filter(f => f.status === 'match').length + '/' + facts.length + ' fact targets matched'] : []),
   ].join('  ·  ');

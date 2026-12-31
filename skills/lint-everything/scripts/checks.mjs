@@ -4,7 +4,7 @@ import { links, markExamples, skill, visible } from './markdown.mjs';
 
 const citation = /(?:\uE200(?:cite|filecite|entity|navlist|image_group)\uE202|(?:\bturn\d+(?:search|view|file|news|image|fetch|open)\d+\b)|:contentReference\[oaicite:|\[oaicite:\d+|【\d+†[^】\n]{1,200}】|【(?:引用|来源|citation)[:：]\s*\d+†)/i;
 const temporary = /\b(?:sandbox:\/(?:mnt\/data|home\/oai)\/|attachment:\/\/|file:\/\/\/(?:mnt\/data|home\/oai)\/)|(?:^|[\s("'=])\/mnt\/data\//i;
-const placeholder = /(?:\b(?:TODO|FIXME|TBD|TK[ -]HERE)\b|lorem ipsum|\[(?:insert|replace|add|your)[ \t]+[^\]\n]{1,100}\]|\{\{[ \t]*(?:your[ _-]|insert[ _-]|placeholder|company[ _-]?name)[^}\n]{0,80}\}\}|(?:此处(?:填写|插入|补充)|待(?:补充|填写|确认|完善|定稿)|点击此处添加(?:标题|文本)))/i;
+const placeholder = /(?:\b(?:TODO|FIXME|TBD|TK[ -]HERE)\b|lorem ipsum|\[(?:insert|replace|add|your)[ \t]+[^\]\n]{1,100}\](?![([]|:)|\{\{[ \t]*(?:your[ _-]|insert[ _-]|placeholder|company[ _-]?name)[^}\n]{0,80}\}\}|(?:此处(?:填写|插入|补充)|待(?:补充|填写|确认|完善|定稿)|点击此处添加(?:标题|文本)))/i;
 const token = /(?:-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|\b(?:gh[pousr]_[a-zA-Z0-9]{36,255}|github_pat_[\w]{70,255}|(?:sk|rk)_live_[a-zA-Z0-9]{20,255}|sk-(?:proj-|ant-)?[\w-]{32,255}|AKIA[A-Z0-9]{16})\b)/;
 const conflict = /^(?:<{7,}(?: |$)|>{7,}(?: |$)|\|{7,} )/;
 const omission = /^\s*(?:\/\/|#|\/\*|<!--|--)\s*(?:\.{3}|…)?\s*(?:(?:rest of (?:the )?|other |remaining |previous |existing )(?:code|implementation|logic|methods?)\b.*(?:unchanged|omitted|\.{3}|…)|(?:其余|其他|剩余|原有)(?:代码|逻辑|部分).{0,12}(?:不变|省略)|(?:existing|previous) code\s*(?:\*\/|-->)?\s*$)/i;

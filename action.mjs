@@ -1,18 +1,14 @@
 import { appendFileSync } from 'node:fs';
-import { inflateRawSync } from 'node:zlib';
-import { scan } from './skills/lint-everything/scripts/engine.mjs';
-import { workspace } from './skills/lint-everything/scripts/workspace.mjs';
+import { run } from './skills/lint-everything/scripts/run.mjs';
 import { format, summary } from './skills/lint-everything/scripts/formats.mjs';
 
 try {
-  const { INPUT_PATH: path = '.', INPUT_CONFIG: config, INPUT_STRICT: strict = 'false' } = process.env;
+  const { INPUT_PATH: path = '.', INPUT_CONFIG: config, INPUT_SINCE: since, INPUT_STRICT: strict = 'false' } = process.env;
   if (config === '-' || path === '-' || !['true', 'false'].includes(strict)) throw new Error('Invalid action inputs.');
-  const input = workspace({ root: process.cwd(), paths: [path], config: config || undefined });
-  const report = await scan(input.files, {
-    config: input.config, exists: input.exists, strict: strict === 'true',
-    inflate: (data, size) => inflateRawSync(data, { maxOutputLength: Math.max(1, size) }),
+  const report = await run({
+    root: process.cwd(), paths: [path], config: config || undefined,
+    since: since || undefined, strict: strict === 'true',
   });
-  report.summary.skipped += input.ignored.length;
   console.log(format(report, 'github'));
   if (process.env.GITHUB_OUTPUT) {
     for (const key of ['errors', 'warnings', 'files'])

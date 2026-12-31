@@ -54,7 +54,7 @@ const entries = [
 
 export const rules = Object.freeze(Object.fromEntries(entries.map(([id, severity, message, fix]) =>
   [id, Object.freeze({ id, severity, message, fix })])));
-export const version = '0.1.0';
+export const version = '0.2.0';
 export const configFile = '.lint-everything.json';
 
 export const limits = Object.freeze({
@@ -74,7 +74,7 @@ export const isProse = path => /\.(?:md|mdx|markdown|txt|rst|adoc|html?|tex|asci
 export const isSource = path => /\.(?:[cm]?[jt]sx?|pyi?|go|rs|java|kt|kts|rb|swift|vue|svelte|php|cs|scala|c|cpp|cc|h|hpp|dart|lua|r|sh|bash|zsh|ps1|sql)$/i.test(path);
 export function supported(path) {
   return isProse(path) || isSource(path) || isOffice(path) ||
-    /\.(?:csv|tsv|json|jsonl|ndjson|yaml|yml|toml|ini|cfg|xml|css|scss|svg|graphql|proto|ipynb|srt|vtt|log)$/i.test(path) ||
+    /\.(?:csv|tsv|jsonc?|code-workspace|jsonl|ndjson|yaml|yml|toml|ini|cfg|xml|css|scss|svg|graphql|proto|ipynb|srt|vtt|log)$/i.test(path) ||
     /(?:^|\/)(?:Dockerfile|Makefile|LICENSE|CHANGELOG|README|\.env\.example)$/i.test(path);
 }
 

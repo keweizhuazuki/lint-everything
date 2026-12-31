@@ -1,6 +1,6 @@
 {
   "name": "lint-everything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Catch stale numbers, phantom commands and unfinished AI output across code, documents and data.",
   "type": "module",
   "license": "MIT",

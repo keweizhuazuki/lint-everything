@@ -13,7 +13,8 @@ const cap = limits.total + 1024 * 1024;
 function git(cwd, args, options = {}) {
   try {
     return execFileSync('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], {
-      cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: cap, ...options,
+      cwd, windowsHide: true, env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' },
+      stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: cap, ...options,
     });
   } catch { throw new Error('Git could not read the repository snapshot. Check the working directory and index.'); }
 }
@@ -74,14 +75,24 @@ function disk(root) {
   return { stat, read, list, batch, exists: p => !!stat(p) };
 }
 
-// Full index, including unchanged sources and link targets. Never inspect working-tree bytes here.
-function index(root) {
+// A complete Git snapshot, including unchanged sources and link targets. No checkout or filters.
+function snapshot(root, ref) {
   if (git(root, ['rev-parse', '--show-prefix']).toString().trim())
-    throw new Error('Use --staged at the Git root.');
+    throw new Error('Use --staged or --since at the Git root.');
+  let commit;
+  if (ref !== undefined) {
+    if (!ref || ref.startsWith('-') || ref.length > 512 || /[\0\r\n]/.test(ref)) throw new Error('Invalid --since reference.');
+    try {
+      commit = git(root, ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).toString().trim();
+    } catch { throw new Error('Cannot resolve --since locally. Check the ref and checkout depth.'); }
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) throw new Error('Invalid commit ID.');
+  }
   const blobs = new Map(), dirs = new Set();
-  for (const line of splitNames(git(root, ['ls-files', '-z', '--stage']))) {
-    const [mode, oid, stage] = line.slice(0, line.indexOf('\t')).split(' ');
-    if (stage !== '0') throw new Error('Resolve unmerged entries before scanning the index.');
+  const args = commit ? ['ls-tree', '-rz', '--full-tree', commit] : ['ls-files', '-z', '--stage'];
+  for (const line of splitNames(git(root, args))) {
+    const fields = line.slice(0, line.indexOf('\t')).split(' ');
+    const mode = fields[0], oid = fields[commit ? 2 : 1];
+    if (!commit && fields[2] !== '0') throw new Error('Resolve unmerged entries before scanning the index.');
     if (!['100644', '100755'].includes(mode)) continue;
     const file = line.slice(line.indexOf('\t') + 1);
     blobs.set(file, oid);
@@ -105,7 +116,7 @@ function index(root) {
     });
   }
   return {
-    list: () => blobs.keys(), batch, read: (p, limit) => batch([p], limit)[0],
+    commit, list: () => blobs.keys(), batch, read: (p, limit) => batch([p], limit)[0],
     exists: p => blobs.has(p) || dirs.has(p),
     stat: p => blobs.has(p) ? { isFile: () => true } : undefined,
   };
@@ -143,7 +154,7 @@ export function workspace(args) {
       root = isDir ? item : path.dirname(item);
   }
   if (!fs.statSync(root, { throwIfNoEntry: false })?.isDirectory()) throw new Error('Invalid project root.');
-  const view = args.staged ? index(root) : disk(root);
+  const view = args.staged || args.revision !== undefined ? snapshot(root, args.revision) : disk(root);
   const configFromStdin = args.config === '-';
   if (stdin && configFromStdin) throw new Error('Cannot use stdin for both a document and a config.');
   const cfgPath = relative(root, configFromStdin ? configFile : args.config ?? configFile);
@@ -151,7 +162,7 @@ export function workspace(args) {
   if (configFromStdin) config = parseConfig(readInput(limits.config));
   else if (!args.noConfig && (args.config || view.exists(cfgPath))) config = parseConfig(view.read(cfgPath, limits.config));
   const chosen = new Set(), support = new Set(), folders = [], ignored = [];
-  const exclude = p => p === cfgPath || p.endsWith('/' + configFile) || config.ignore.some(g => glob(p, g));
+  const exclude = p => p === cfgPath || p === configFile || p.endsWith('/' + configFile) || config.ignore.some(g => glob(p, g));
   const virtual = stdin ? relative(root, args.stdinName ?? 'stdin.md') : null;
   if (stdin) {
     if (!supported(virtual) || exclude(virtual)) throw new Error('Expected a supported --stdin-name.');
@@ -192,11 +203,11 @@ export function workspace(args) {
   }
   const names = [...chosen, ...support].filter(p => p !== virtual).sort();
   if (names.length > limits.files) throw new Error('More than ' + limits.files + ' files. Narrow the scan.');
-  if (!chosen.size && !config.facts.length) throw new Error('No supported files to scan.');
+  if (!chosen.size && !config.facts.length && args.revision === undefined) throw new Error('No supported files to scan.');
   const data = view.batch(names);
   const files = names.map((path, i) => ({ path, content: data[i], support: support.has(path) }));
   if (stdin) {
     files.push({ path: virtual, content: readInput(limits.bytes) });
   }
-  return { files, config, exists: view.exists, ignored };
+  return { files, config, exists: view.exists, ignored, commit: view.commit };
 }

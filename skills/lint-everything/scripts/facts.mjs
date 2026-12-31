@@ -18,7 +18,10 @@ function resolveSource(fact, file) {
   }
 }
 
-// A claim has exact, case-sensitive context. Check every occurrence, including repeats.
+// A claim has exact, case-sensitive context. Never accept a partial version or
+// silently interpret a unit suffix (e.g. "1.2M") as the bare number "1.2".
+const afterValue = /^(?:[\p{L}\p{N}_%-]|[.,]\d)/u;
+const beforeValue = /(?:[\p{L}\p{N}_.,+-])$/u;
 function* claims(text, left, right, numeric, expected) {
   if (left) {
     let next = 0;
@@ -26,29 +29,34 @@ function* claims(text, left, right, numeric, expected) {
       const at = next + left.length;
       next = at;
       const rest = text.slice(at, at + 1300);
-      const token = numeric ? /^[+-]?\d+(?:,\d+)*(?:\.\d+)?/.exec(rest)?.[0] :
-        rest.startsWith(expected) ? expected : /^[^\s]{1,256}/u.exec(rest)?.[0];
-      if (!token) continue;
-      if (right && !rest.startsWith(right, token.length)) {
-        // A suffix may be glued to the value, e.g. "Build v{value}.".
-        const end = rest.indexOf(right);
-        if (end > 0 && end <= 256 && !numeric) yield { actual: rest.slice(0, end), at };
-        continue;
+      const token = numeric ? /^[+\u2212-]?\d+(?:,\d+)*(?:\.\d+)?/.exec(rest)?.[0] :
+        rest.startsWith(expected) ? expected : undefined;
+      if (right) {
+        if (token && rest.startsWith(right, token.length)) {
+          yield { actual: token, at };
+        } else {
+          const end = rest.indexOf(right);
+          // A differently worded metric isn't part of this template.
+          if (end < 0 || end > 256 || rest.slice(0, end).includes(left)) continue;
+          yield { actual: rest.slice(0, end), at };
+        }
+      } else {
+        const partial = !token || afterValue.test(rest.slice(token.length));
+        yield { actual: partial ? null : token, at };
       }
-      if (!right && /^(?:[\d_]|[.,]\d)/u.test(rest.slice(token.length))) continue;
-      if (!numeric && !right && /^[\p{L}\p{N}_-]/u.test(rest.slice(token.length))) {
-        yield { actual: null, at };
-      } else yield { actual: token, at };
     }
-  } else {
-    let end = 0;
-    while ((end = text.indexOf(right, end)) !== -1) {
-      const before = text.slice(Math.max(0, end - 258), end);
-      const token = numeric ? /[+-]?\d+(?:,\d+)*(?:\.\d+)?$/.exec(before)?.[0] :
-        before.endsWith(expected) ? expected : /\S{1,256}$/.exec(before)?.[0];
-      if (token && !/[\d.,]$/.test(before.slice(0, -token.length))) yield { actual: token, at: end - token.length };
-      end += right.length;
+    return;
+  }
+  let end = 0;
+  while ((end = text.indexOf(right, end)) !== -1) {
+    const before = text.slice(Math.max(0, end - 258), end);
+    const token = numeric ? /[+\u2212-]?\d+(?:,\d+)*(?:\.\d+)?$/.exec(before)?.[0] :
+      before.endsWith(expected) ? expected : /\S{1,256}$/.exec(before)?.[0];
+    if (token) {
+      const partial = beforeValue.test(before.slice(0, -token.length));
+      yield { actual: partial ? null : token, at: end - token.length };
     }
+    end += right.length;
   }
 }
 
@@ -69,13 +77,14 @@ export function compareFacts(facts, files, report) {
       for (const row of target?.rows ?? []) {
         if (row.example) continue;
         for (const { actual, at } of claims(row.text, left, right, source.numeric, source.value)) {
-          const num = source.numeric && decimal(actual);
+          const num = source.numeric && actual != null && decimal(actual.replace(/^\u2212/, '-'));
           count++;
-          if ((num ? display(num) : actual) === source.value) continue;
+          if (source.numeric ? num && display(num) === source.value : actual === source.value) continue;
           mismatch++;
           // Only expose numeric evidence. A pointer could reference a private string.
           const evidence = num ? { expected: source.value, actual: display(num) } : {};
           const detail = num ? 'Expected ' + source.value + ' from ' + fact.from + ', found ' + display(num) + '.' :
+            source.numeric ? 'Expected a plain decimal from ' + fact.from + '. Check the value and units.' :
             'Value differs from ' + fact.from + '. String values hidden.';
           report(path, 'fact-mismatch', { ...row, column: at + 1 }, fact.id + ' — ' + detail, { ...info, ...evidence });
         }

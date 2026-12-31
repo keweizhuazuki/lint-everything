@@ -55,7 +55,7 @@ export function validate(config = {}) {
     const fields = ['sum', 'pointer', 'cell'].filter(k => Object.hasOwn(fact, k));
     requireValid(fields.length === 1 && (
       (nonempty(fact.sum) && /\.(?:csv|tsv)$/i.test(fact.from)) ||
-      (nonempty(fact.pointer) && /^\/(?:[^~]|~[01])*$/.test(fact.pointer) && /\.json$/i.test(fact.from)) ||
+      (nonempty(fact.pointer) && /^\/(?:[^~]|~[01])*$/.test(fact.pointer) && /\.jsonc?$/i.test(fact.from)) ||
       (nonempty(fact.cell) && /^.+![A-Z]{1,3}[1-9]\d{0,6}$/.test(fact.cell) && /\.xlsx$/i.test(fact.from))),
     label + ' needs a CSV/TSV sum, JSON pointer or XLSX cell like Summary!B2.');
     requireValid(nonempty(fact.match) && !/[\r\n]/.test(fact.match) && fact.match.split('{value}').length === 2 &&

@@ -1,9 +1,10 @@
-import { byName, clean, isOffice, limits, rules, supported, version } from './catalog.mjs';
+import { byName, clean, isOffice, isMarkdown, limits, rules, supported, version } from './catalog.mjs';
 import { validate, glob } from './config.mjs';
-import { readJson, readTable } from './data.mjs';
+import { jsonc, readJson, readTable } from './data.mjs';
 import { readOffice } from './office.mjs';
 import { compareFacts } from './facts.mjs';
 import { checkFile } from './checks.mjs';
+import { markExamples } from './markdown.mjs';
 
 export { rules, supported, version, limits };
 export { validate } from './config.mjs';
@@ -21,7 +22,9 @@ function prepareText(content, path, report) {
   const rows = lines.map((text, i) => ({ text, line: i + 1 }));
   const file = { path, rows };
   if (/\.(?:csv|tsv)$/i.test(path)) file.table = readTable(text, /\.csv$/i.test(path) ? ',' : '\t', report);
-  if (/\.(?:json|ipynb)$/i.test(path)) file.json = readJson(text, report);
+  if (/(?:\.(?:jsonc|code-workspace)|(?:^|\/)(?:(?:ts|js)config(?:\.[^/]+)?|\.?devcontainer|\.vscode\/[^/]+)\.json)$/i.test(path))
+    file.json = readJson(jsonc(text), report);
+  else if (/\.(?:json|ipynb)$/i.test(path)) file.json = readJson(text, report);
   if (/\.(?:jsonl|ndjson)$/i.test(path)) {
     for (const r of rows) if (r.text.trim()) readJson(r.text, report, r.line - 1);
   }
@@ -54,11 +57,13 @@ export async function scan(inputs, options = {}) {
     if (severity === 'off') return;
     if (findings.length >= limits.findings) throw new Error('More than ' + limits.findings + ' findings. Narrow the scan.');
     const { line, column, location } = position;
-    findings.push({
+    const finding = {
       rule, severity, path, ...(line && { line }), ...(column && { column }),
       ...(location && { location: clean(location) }),
       message: clean(message ?? meta.message), fix: clean(meta.fix), ...extra,
-    });
+    };
+    findings.push(finding);
+    if (options.contexts && position.text !== undefined) options.contexts.set(finding, position.text);
   }
   for (const path of options.inventory ?? []) addPath(paths, path);
   const seen = new Set();
@@ -107,9 +112,20 @@ export async function scan(inputs, options = {}) {
     const file = files.get(path);
     if (!file.unreadable) checkFile(file, config, helpers, (...args) => report(path, ...args));
   }
+  for (const path of support) {
+    if (isMarkdown(path)) markExamples(files.get(path).rows, () => {});
+  }
   const facts = compareFacts(config.facts, files, report);
   findings.sort((a, b) => byName(a.path, b.path) || (a.line ?? 0) - (b.line ?? 0) ||
     byName(a.location ?? '', b.location ?? '') || (a.column ?? 0) - (b.column ?? 0) || byName(a.rule, b.rule));
+  if (options.contexts) {
+    for (const finding of findings) {
+      if (finding.line && !options.contexts.has(finding)) {
+        const row = files.get(finding.path)?.rows[finding.line - 1];
+        if (row) options.contexts.set(finding, row.text);
+      }
+    }
+  }
   const errors = findings.filter(f => f.severity === 'error').length;
   const warnings = findings.length - errors;
   const summary = { files: scanned.length, errors, warnings, skipped: skipped.length, support: support.length };

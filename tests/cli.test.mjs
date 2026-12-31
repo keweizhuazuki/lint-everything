@@ -23,7 +23,12 @@ function workspace(t) {
     writeFileSync(join(cwd, file), content);
   };
   const git = (...args) => execFileSync('git', args, { cwd, stdio: 'pipe' });
-  return { cwd, write, run, json, git };
+  const commit = () => {
+    git('add', '.');
+    git('-c', 'user.email=tests@example.org', '-c', 'user.name=Tests', '-c', 'commit.gpgsign=false',
+      'commit', '--quiet', '-m', 'Initial fixture');
+  };
+  return { cwd, write, run, json, git, commit };
 }
 
 test('CLI demo runs anywhere and returns useful process codes', t => {
@@ -111,6 +116,69 @@ test('Git index check reads only staged bytes, including config, sources and lin
   write('untracked.json', '{bad}');
   assert.equal(json('--staged').exitCode, 0);
   assert.equal(json().exitCode, 2);
+});
+
+test('incremental mode handles moved lines, duplicate issues and resolved defects', t => {
+  const { write, json, git, commit } = workspace(t);
+  git('init', '-q');
+  write('notes.md', 'Intro\nTODO assign owner\n[bad](missing.txt)');
+  commit();
+  write('notes.md', 'New line\nIntro\nTODO assign owner\nTODO assign owner\n[bad](missing.txt)');
+  write('missing.txt', 'This time the link exists');
+  const r = json('--since', 'HEAD', '--strict');
+  assert.equal(r.exitCode, 1);
+  assert.equal(r.findings.length, 1);
+  assert.equal(r.findings[0].line, 4);
+  assert.equal(r.comparison.existing, 1);
+  assert.equal(r.comparison.resolved, 1);
+  assert.equal(r.comparison.added, 1);
+  assert.equal(json('--since', 'HEAD').exitCode, 0);
+  assert.equal(json('--since', 'HEAD', '--staged', '--strict').exitCode, 0);
+  assert.equal(json('--since', 'missing-ref').exitCode, 2);
+  assert.equal(json('--since', 'HEAD', 'notes.md').exitCode, 2);
+});
+
+test('a source-only change can break a claim in an unchanged file', t => {
+  const { write, json, git, commit } = workspace(t);
+  git('init', '-q');
+  write('brief.md', 'Signups: 3');
+  write('raw.csv', 'value\n1\n2');
+  write('.lint-everything.json', JSON.stringify({ facts: [
+    { id: 'count', from: 'raw.csv', sum: 'value', in: 'brief.md', match: 'Signups: {value}' },
+  ] }));
+  commit();
+  write('raw.csv', 'value\n1\n9');
+  git('add', 'raw.csv');
+  write('raw.csv', 'value\n1\n2');
+  const staged = json('--staged', '--since', 'HEAD');
+  assert.equal(staged.exitCode, 1);
+  assert.equal(staged.findings[0].path, 'brief.md');
+  assert.equal(staged.findings[0].expected, '10');
+  assert.equal(json('--since', 'HEAD').exitCode, 0);
+});
+
+test('incremental mode redacts old and new line content', t => {
+  const { write, json, git, commit } = workspace(t);
+  git('init', '-q');
+  const oldSecret = 'ghp_' + 'a'.repeat(36), newSecret = 'ghp_' + 'b'.repeat(36);
+  write('key.txt', oldSecret);
+  commit();
+  write('key.txt', newSecret);
+  const r = json('--since', 'HEAD');
+  assert.equal(r.findings[0].rule, 'credential');
+  assert.ok(!JSON.stringify(r).includes(newSecret) && !JSON.stringify(r).includes(oldSecret));
+});
+
+test('new broken links in unchanged Markdown count as regressions', t => {
+  const { write, json, git, commit } = workspace(t);
+  git('init', '-q');
+  write('docs/page.md', '[example](../asset.png)');
+  write('asset.png', 'dummy');
+  commit();
+  git('rm', '--quiet', 'asset.png');
+  const r = json('--since', 'HEAD');
+  assert.equal(r.findings[0].rule, 'missing-link');
+  assert.equal(r.comparison.added, 1);
 });
 
 test('directory discovery respects Git ignores and runtime output directories', t => {
