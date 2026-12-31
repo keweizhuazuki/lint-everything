@@ -10,7 +10,7 @@
 
 Try a mistake in your browser. Click a finding to locate it, or **Show corrected** to see the same checks pass.
 
-[Wrong report total](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=report) · [Missing npm script](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=scripts) · [Private links in a draft](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=copy)
+[Wrong report total](https://keweizhuazuki.github.io/lint-everything/) · [Missing npm script](https://keweizhuazuki.github.io/lint-everything/readme/) · [Private links in a draft](https://keweizhuazuki.github.io/lint-everything/draft/)
 
 **Bring your own files.** Select a CSV and report together under **Check my files**. Choose **Compare numbers**, confirm the column and wording, then **Apply & check**. Save the rule for your next report. Files stay on your device. [How the editor works](docs/guide.md#browser-playground)
 

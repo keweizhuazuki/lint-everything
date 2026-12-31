@@ -4,7 +4,7 @@
 
 ## Browser playground
 
-[Open the playground](https://keweizhuazuki.github.io/lint-everything/) in a modern browser. The examples and selected files run in a Web Worker on this device. **Copy demo link** shares only a built-in example, its corrected state and language. It disappears for local files and edited samples.
+[Open the playground](https://keweizhuazuki.github.io/lint-everything/) in a modern browser. The examples and selected files run in a Web Worker on this device. **Copy demo link** shares only a built-in example, its corrected state and language. It disappears for local files and edited samples. The [report](https://keweizhuazuki.github.io/lint-everything/), [README](https://keweizhuazuki.github.io/lint-everything/readme/) and [draft](https://keweizhuazuki.github.io/lint-everything/draft/) examples each have a direct link in both languages.
 
 1. Choose **Check my files**. Select files from one folder together, including any local files your document links to. The browser sees file names, not their parent directories. For nested paths use the CLI.
 2. Choose **Compare numbers** or **Edit rules**. Pick the authoritative file, then a CSV/TSV column to sum, a JSON Pointer or a saved Excel cell such as `Summary!B4`. Edit the template to match a single line, with `{value}` replacing the value. For Word and PowerPoint, confirm the suggested wording or type it from the document. The editor can suggest up to 80 numeric Excel addresses and 25 short templates. You can enter a different address or template.

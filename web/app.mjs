@@ -4,11 +4,12 @@ import { demo } from './engine/demo.mjs';
 import { format, sourceDescription, where } from './engine/formats.mjs';
 import { openBuilder } from './builder.mjs';
 import { describe, labels } from './i18n.mjs';
+import { scenarioURL } from './scenarios.mjs';
 
 const $ = id => document.getElementById(id);
 const all = selector => [...document.querySelectorAll(selector)];
 const editor = $('editor');
-const initialLang = new URLSearchParams(location.search).get('lang') || navigator.language;
+const initialLang = new URLSearchParams(location.search).get('lang') || document.documentElement.dataset.language || navigator.language;
 let lang = /^zh/i.test(initialLang) ? 'zh' : 'en';
 let t = labels[lang], sample = 'report', mode = 'cli', fixed = false, edited = false;
 let hints = new Map();
@@ -62,6 +63,7 @@ function language() {
   t = labels[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+  document.querySelector('.brand').href = scenarioURL(import.meta.url, lang, 'report').href;
   for (const item of all('dialog .close')) item.setAttribute('aria-label', lang === 'zh' ? '关闭' : 'Close');
   $('copycmd').setAttribute('aria-label', lang === 'zh' ? '复制命令' : 'Copy command');
   $('version').textContent = 'v' + version;
@@ -104,10 +106,17 @@ function example(name, corrected) {
   ].join('\n') }], config: {} };
   return demo(corrected, lang);
 }
-function loadSample(name, corrected = false) {
+function loadSample(name, corrected = false, initial = false) {
   sample = name;
   fixed = corrected;
   edited = false;
+  if (!initial) {
+    const dest = scenarioURL(import.meta.url, lang, sample, fixed);
+    history.replaceState(null, '', dest.href);
+    const head = t[name + 'Head'];
+    const dot = lang === 'zh' ? '。' : '. ';
+    document.title = head[0] + head[1] + dot + head[2] + head[3] + ' · Lint Everything';
+  }
   const input = example(name, corrected);
   files = input.files;
   configText = JSON.stringify(input.config, null, 2);
@@ -171,6 +180,13 @@ function status(text, level = 'ok') {
 function message(title, subtitle, error = false) {
   const box = el('div', undefined, error ? 'error-box' : 'good');
   box.append(icon(error ? 'warn' : 'check'), el('b', title), el('p', subtitle));
+  if (!error && (fixed || edited)) {
+    const action = el('a', t.starLink, 'link');
+    action.href = 'https://github.com/keweizhuazuki/lint-everything';
+    action.rel = 'noreferrer';
+    action.target = '_blank';
+    box.append(action);
+  }
   $('issues').replaceChildren(box);
 }
 function failed(error) {
@@ -356,11 +372,7 @@ $('fixed').addEventListener('click', () => {
 });
 $('share').addEventListener('click', () => {
   // Whitelist only the sample and language. User input, file names and configs stay local.
-  const url = new URL(location.pathname, location.origin);
-  url.searchParams.set('lang', lang);
-  url.searchParams.set('example', sample);
-  if (fixed) url.searchParams.set('fixed', '1');
-  copyText(url.href);
+  copyText(scenarioURL(import.meta.url, lang, sample, fixed).href);
 });
 $('copycmd').addEventListener('click', () => copyText($('snippet').textContent));
 $('copyfix').addEventListener('click', () => { if (report) copyText(format(report, 'prompt')); });
@@ -375,5 +387,5 @@ editor.addEventListener('input', () => {
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; });
 language();
 const params = new URLSearchParams(location.search);
-const exampleParam = params.get('example');
-loadSample(['report', 'scripts', 'copy'].includes(exampleParam) ? exampleParam : 'report', params.get('fixed') === '1');
+const exampleParam = params.get('example') || document.documentElement.dataset.example;
+loadSample(['report', 'scripts', 'copy'].includes(exampleParam) ? exampleParam : 'report', params.get('fixed') === '1', true);

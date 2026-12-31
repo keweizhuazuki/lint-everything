@@ -1,5 +1,6 @@
 export const labels = {
   en: {
+    starLink: 'Useful? Star Lint Everything on GitHub ↗',
     evidence: 'Comparison details', evidenceHelp: 'Choose a source or target to inspect it. Locations point to the first claim.',
     details: 'View details', match: 'Matched', mismatch: 'Mismatch', missing: 'Missing claim', unavailable: 'Unavailable',
     incomplete: 'Some comparisons did not pass', muted: 'Check the rule settings and comparison details before relying on the result.',
@@ -38,12 +39,13 @@ export const labels = {
     remove: 'Clear your local session to return to the sample.',
     reportHead: ['The report says ', '128', 'The data says ', '118'],
     scriptsHead: ['The docs say ', 'ship', 'The script is ', 'build'],
-    copyHead: ['It reads like ', 'final', 'It still says ', 'TBD'],
+    copyHead: ['They called it ', 'final', 'It still says ', 'TBD'],
     localHead: ['Check your files.', 'On your device.'],
     correctHead: ['Same checks.', 'Corrected files.'],
     editedHead: ['Check your edits.', 'See what changed.'],
   },
   zh: {
+    starLink: '帮你拦住了错误？在 GitHub 点个 Star ↗',
     evidence: '核对依据', evidenceHelp: '点击数据源或目标文件即可查看。若有多处表述，会定位到第一处。',
     details: '查看依据', match: '一致', mismatch: '不一致', missing: '缺少表述', unavailable: '来源不可用',
     incomplete: '部分核对项未通过', muted: '请先检查规则设置和核对依据。',

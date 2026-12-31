@@ -6,6 +6,7 @@ import { MessageChannel } from 'node:worker_threads';
 import { version } from '../_site/engine/catalog.mjs';
 import { demo } from '../_site/engine/demo.mjs';
 import { labels } from '../_site/i18n.mjs';
+import { scenarioURL } from '../_site/scenarios.mjs';
 
 const html = await readFile(new URL('../_site/index.html', import.meta.url), 'utf8');
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -15,6 +16,33 @@ assert.doesNotMatch(html, /<(?:script|img|iframe|link)[^>]*\bsrc="https?:/);
 assert.deepEqual(Object.keys(labels.en).sort(), Object.keys(labels.zh).sort());
 for (const [, key] of html.matchAll(/data-t="([^"]+)"/g))
   for (const lang of ['en', 'zh']) assert.ok(labels[lang][key], 'Missing translation ' + lang + ' / ' + key);
+
+const pages = new Set(), previews = new Set();
+const base = new URL('app.mjs?extra=untrusted#fragment', pkg.homepage);
+for (const lang of ['en', 'zh']) {
+  for (const sample of ['report', 'scripts', 'copy']) {
+    const route = scenarioURL(base, lang, sample);
+    assert.equal(route.search + route.hash, '');
+    assert.equal(scenarioURL(base, lang, sample, true).href, route.href + '?fixed=1');
+    const local = new URL('../_site/' + route.href.slice(pkg.homepage.length) + 'index.html', import.meta.url);
+    const page = await readFile(local, 'utf8');
+    assert.ok(page.includes('data-example="' + sample + '"'));
+    assert.ok(page.includes('property="og:url" content="' + route.href + '"'));
+    const icon = page.match(/property="og:image" content="([^"]+)"/)[1];
+    previews.add(icon);
+    assert.ok(page.includes('lang="' + (lang === 'zh' ? 'zh-CN' : 'en') + '"'));
+    assert.ok(page.includes(labels[lang][sample + 'Head'][0]));
+    for (const [, file] of page.matchAll(/(?:href|src)="([^"]+\.(?:mjs|css|svg))"/g)) {
+      assert.equal(new URL(file, route).href, pkg.homepage + file.split('/').pop());
+    }
+    pages.add(route.href);
+  }
+}
+assert.equal(pages.size, 6);
+assert.equal(previews.size, 6);
+assert.throws(() => scenarioURL(base, 'zh', 'local'));
+assert.throws(() => scenarioURL(base, 'en', '__proto__'));
+assert.throws(() => scenarioURL(base, 'xx', 'report'));
 
 const { port1, port2 } = new MessageChannel();
 globalThis.self = port1;
@@ -51,4 +79,4 @@ try {
   port2.close();
   delete globalThis.self;
 }
-console.log('Checked translations, source changes, errors and corrected examples through the built worker.');
+console.log('Checked six share links, translations, source changes, errors and corrected examples through the built worker.');

@@ -1,16 +1,16 @@
 # Lint Everything
 
-[**直接试用 →**](https://keweizhuazuki.github.io/lint-everything/?lang=zh) · [English](README.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [规则手册](docs/guide.md) · [提议新规则](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
+[**直接试用 →**](https://keweizhuazuki.github.io/lint-everything/zh/) · [English](README.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [规则手册](docs/guide.md) · [提议新规则](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
 
 **AI 写的周报说新增了 128 人，表格里只有 118 人。** Lint Everything 在交付前把报告、幻灯片里的数字和你指定的数据源逐一核对，也能找出失效链接、残留占位符和不存在的命令。
 
-[![报告写了 128 人，CSV 里网站 72 人、移动端 46 人，合计 118 人。工具定位到报告第 3 行。](docs/receipt.svg)](https://keweizhuazuki.github.io/lint-everything/?lang=zh)
+[![周报写了 128 人，CSV 里网站 72 人、移动端 46 人，合计 118 人。点击试用。](web/social-zh.png)](https://keweizhuazuki.github.io/lint-everything/zh/)
 
 ## 30 秒试用
 
 先挑一个错误试试。点击检查结果就能定位原文，点「查看修正版」可以看到同一组检查通过。
 
-[周报多写了 10 人](https://keweizhuazuki.github.io/lint-everything/?lang=zh&example=report) · [README 教你执行不存在的命令](https://keweizhuazuki.github.io/lint-everything/?lang=zh&example=scripts) · [终稿里留着临时链接](https://keweizhuazuki.github.io/lint-everything/?lang=zh&example=copy)
+[周报多写了 10 人](https://keweizhuazuki.github.io/lint-everything/zh/) · [README 教你执行不存在的命令](https://keweizhuazuki.github.io/lint-everything/zh/readme/) · [终稿里留着临时链接](https://keweizhuazuki.github.io/lint-everything/zh/draft/)
 
 **换成自己的文件**。点「检查我的文件」，同时选入 CSV 和报告。点「核对数字」，确认求和列和原文表述，再点「应用并复查」。可以把规则保存下来，下次写周报时复用。文件只在浏览器本地处理。
 

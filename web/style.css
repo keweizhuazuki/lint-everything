@@ -84,6 +84,7 @@ strong::after { content: ""; position: absolute; left: 0; right: .12em; height: 
 .issue .loc { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
 .issue .msg { display: block; font-size: 14px; line-height: 1.45; margin-top: 6px; color: #46594e; overflow-wrap: anywhere }
 .good, .error-box { display: grid; align-content: center; text-align: center; justify-items: center; gap: 10px; padding: 25px; height: 100% }
+.good .link { font-size: 13px; margin-top: 10px }
 .good svg, .error-box svg { width: 42px; height: 42px; background: #ddf7e9; padding: 9px; color: var(--green); border-radius: 50% }
 .error-box svg { background: #ffebe5; color: var(--red) }
 .good p, .error-box p { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.5 }

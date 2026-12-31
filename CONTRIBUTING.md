@@ -9,10 +9,15 @@ Use Node.js 22+ and Git. There is no dependency installation step.
 ```sh
 node --test
 npm run lint
+npm run site
 node skills/lint-everything/scripts/lint.mjs --demo --fixed
 ```
 
 The engine lives in `skills/lint-everything/scripts` so a standalone skill install contains the same code as the CLI. Keep Node filesystem access in the adapter. The core accepts relative paths and UTF-8 text or Office bytes. It also runs in browsers.
+
+The playground build produces a static site in `_site/`. Serve it over HTTP to test the module worker. The build checks all six English and Chinese entry pages, their share URLs and the worker's response to an edited source. For visual changes, review a narrow phone layout and a desktop layout.
+
+Social previews are checked-in PNGs. To rebuild only those images, run `node tools/render-previews.cjs` with `@resvg/resvg-js` 2.6.2 available to Node and the fonts listed in the script. The renderer is optional and never loaded by the published CLI or website.
 
 ## Propose a check
 
