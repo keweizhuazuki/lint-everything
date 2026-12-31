@@ -1,6 +1,8 @@
+import { comparisonSuggested } from './engine/author.mjs';
 import { configFile, isOffice, limits, supported, version } from './engine/catalog.mjs';
 import { demo } from './engine/demo.mjs';
 import { format, where } from './engine/formats.mjs';
+import { openBuilder } from './builder.mjs';
 import { describe, labels } from './i18n.mjs';
 
 const $ = id => document.getElementById(id);
@@ -59,6 +61,8 @@ function language() {
   t = labels[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+  $('close-builder').setAttribute('aria-label', lang === 'zh' ? '关闭' : 'Close');
+  $('copycmd').setAttribute('aria-label', lang === 'zh' ? '复制命令' : 'Copy command');
   $('version').textContent = 'v' + version;
   for (const node of all('[data-t]')) node.textContent = t[node.dataset.t];
   copyMode(mode);
@@ -72,6 +76,7 @@ function heading() {
   $('reset').lastElementChild.textContent = sample === 'local' ? t.clear : t.reset;
   $('fixed').lastElementChild.textContent = sample === 'local' ? t.export : fixed && !edited ? t.already : t.fixed;
   $('fixed').disabled = fixed && !edited;
+  $('share').hidden = sample === 'local' || edited;
   $('notice').hidden = sample !== 'local';
   $('notice').textContent = sample === 'local' ? t.loadHint : '';
 }
@@ -115,7 +120,7 @@ function lines() {
   $('gutter').textContent = Array.from({ length: Math.min(count, 10000) }, (_, n) => n + 1).join('\n');
   $('gutter').scrollTop = editor.scrollTop;
 }
-function showFile(index, line, col) {
+function showFile(index, line, col, numeric = false) {
   active = index;
   $('files').replaceChildren();
   const tabs = files.map((file, i) => {
@@ -150,7 +155,9 @@ function showFile(index, line, col) {
     const rows = editor.value.split('\n');
     const from = rows.slice(0, line - 1).reduce((a, r) => a + r.length + 1, 0);
     editor.focus({ preventScroll: true });
-    editor.setSelectionRange(from + (col ?? 1) - 1, from + (rows[line - 1]?.length ?? 0));
+    const start = from + (col ?? 1) - 1;
+    const matched = numeric ? /^[+\u2212-]?\d+(?:,\d+)*(?:\.\d+)?/.exec(editor.value.slice(start, start + 128)) : null;
+    editor.setSelectionRange(start, matched ? start + matched[0].length : from + (rows[line - 1]?.length ?? 0));
     editor.scrollTop = Math.max(0, line - 4) * parseFloat(getComputedStyle(editor).lineHeight);
     if (matchMedia('(max-width: 780px)').matches) $('code').scrollIntoView({ block: 'center' });
   }
@@ -190,7 +197,20 @@ function render(r) {
   $('save').disabled = false;
   $('copyfix').disabled = !r.findings.length;
   $('issues').replaceChildren();
-  if (!r.findings.length) {
+  const needsFact = sample === 'local' && !r.facts.length &&
+    comparisonSuggested(r.scanned);
+  if (needsFact) {
+    if (!r.findings.length) status(t.pendingFact, 'warn');
+    const request = el('div', undefined, r.findings.length ? 'invite compact' : 'invite');
+    request.append(el('b', t.pendingFact), el('p', t.verify));
+    const open = el('button', t.compareNow, 'button dark');
+    open.addEventListener('click', () => {
+      if (active === -1) showFile(0);
+      editRules(true);
+    });
+    request.append(open);
+    $('issues').append(request);
+  } else if (!r.findings.length) {
     const confirmed = r.facts.length && r.facts.every(f => f.status === 'match');
     message(t.clean, confirmed ? t.pass : sample === 'local' && !r.facts.length ? t.unchecked : t.valid);
   }
@@ -203,7 +223,7 @@ function render(r) {
     row.title = f.fix;
     row.addEventListener('click', () => {
       const i = files.findIndex(file => file.path === f.path);
-      showFile(i, f.line, f.column);
+      showFile(i, f.line, f.column, f.actual !== undefined);
     });
     $('issues').append(row);
   }
@@ -277,10 +297,29 @@ $('upload').addEventListener('change', event => {
   openLocal(selected);
 });
 $('reset').addEventListener('click', () => loadSample(sample === 'local' ? 'report' : sample));
-$('editrules').addEventListener('click', () => showFile(active === -1 ? 0 : -1));
+function editRules(create = false) {
+  if (active === -1) { showFile(0); return; }
+  openBuilder({
+    t, lang, files, active, configText, toast, create, json: () => showFile(-1),
+    apply: text => {
+      configText = text;
+      if (!edited) { edited = true; heading(); }
+      schedule(0);
+    },
+  });
+}
+$('editrules').addEventListener('click', () => editRules());
 $('fixed').addEventListener('click', () => {
   if (sample === 'local') save(configFile, configText);
   else loadSample(sample, true);
+});
+$('share').addEventListener('click', () => {
+  // Whitelist only the sample and language. User input, file names and configs stay local.
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('lang', lang);
+  url.searchParams.set('example', sample);
+  if (fixed) url.searchParams.set('fixed', '1');
+  copyText(url.href);
 });
 $('copycmd').addEventListener('click', () => copyText($('snippet').textContent));
 $('copyfix').addEventListener('click', () => { if (report) copyText(format(report, 'prompt')); });
@@ -294,4 +333,6 @@ editor.addEventListener('input', () => {
 });
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; });
 language();
-loadSample('report');
+const params = new URLSearchParams(location.search);
+const exampleParam = params.get('example');
+loadSample(['report', 'scripts', 'copy'].includes(exampleParam) ? exampleParam : 'report', params.get('fixed') === '1');

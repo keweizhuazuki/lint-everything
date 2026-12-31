@@ -6,6 +6,15 @@
   <meta name="description" content="Catch mismatched numbers, missing scripts and broken references across reports, slides, code and spreadsheets. Try Lint Everything locally in your browser.">
   <meta name="theme-color" content="#f8f9f5">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lint Everything · The report says 128. The data says 118.">
+  <meta property="og:description" content="Catch errors between files. Try the same offline checks in your browser, CLI or agent.">
+  <meta property="og:image" content="https://keweizhuazuki.github.io/lint-everything/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="The CSV totals 118 signups, but the report claims 128.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://keweizhuazuki.github.io/lint-everything/">
   <title>Lint Everything · Check AI deliverables locally</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -83,6 +92,7 @@
       <div class="under">
         <span><svg><use href="#i-lock"/></svg><span data-t="privacy">Local to this tab. Files never leave your device.</span></span>
         <span id="detail"></span>
+        <button id="share" class="plain"><svg><use href="#i-copy"/></svg><span data-t="share">Copy demo link</span></button>
       </div>
       <p id="notice" role="alert" hidden></p>
       <noscript>Enable JavaScript to run the local checker or use the CLI on GitHub.</noscript>
@@ -106,6 +116,48 @@
     <a href="https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml" data-t="suggest">Suggest a check</a>
     <a href="https://github.com/keweizhuazuki/lint-everything/blob/main/SECURITY.md" data-t="security">Privacy</a>
   </footer>
+  <dialog id="builder" aria-labelledby="builder-title">
+    <form id="rule-form" autocomplete="off">
+      <header><h2 id="builder-title" data-t="builder">Build a check</h2>
+        <button type="button" class="plain close" id="close-builder" aria-label="Close">×</button>
+      </header>
+      <p data-t="builderHint">Choose the source, then describe the claim. Changes apply only to this tab.</p>
+      <div class="rule-grid">
+        <label><span data-t="which">Rule</span><select id="rule-id"></select></label>
+        <label><span data-t="type">Check</span>
+          <select id="rule-type">
+            <option value="fact" data-t="compare">Compare a value</option>
+            <option value="forbid" data-t="forbid">Forbid text</option>
+            <option value="require" data-t="require">Require text</option>
+          </select>
+        </label>
+      </div>
+      <fieldset id="fact-fields">
+        <div class="rule-grid">
+          <label><span data-t="sourceFile">Source file</span><select id="rule-source"></select></label>
+          <label><span id="selector-label">Sum column</span><input id="rule-selector" list="selectors" maxlength="256" required spellcheck="false"></label>
+          <datalist id="selectors"></datalist>
+        </div>
+        <label><span data-t="target">Check this document</span><select id="rule-target"></select></label>
+        <label><span data-t="template">Claim template</span><input id="rule-match" list="claim-options" maxlength="1024" required spellcheck="false"></label>
+        <datalist id="claim-options"></datalist>
+        <p data-t="matchHelp">Replace just the value with {value}. Keep the exact wording, spaces and units.</p>
+      </fieldset>
+      <fieldset id="literal-fields">
+        <label><span data-t="paths">File name or glob</span><input id="rule-glob" list="paths" placeholder="docs/**/*.md" maxlength="256" required spellcheck="false"></label>
+        <datalist id="paths"></datalist>
+        <label><span data-t="literal">Exact text</span><input id="rule-literal" maxlength="1024" required spellcheck="false"></label>
+        <label><span data-t="advice">Repair hint</span><input id="rule-advice" maxlength="1024" required></label>
+      </fieldset>
+      <p id="rule-error" role="alert" hidden></p>
+      <div class="builder-actions">
+        <button type="button" class="plain" id="raw-json" data-t="json">Edit JSON</button>
+        <button type="button" class="plain" id="remove-rule" data-t="removeRule">Remove</button>
+        <div class="spacer"></div>
+        <button type="submit" class="button dark" id="apply-rule" data-t="apply">Apply &amp; check</button>
+      </div>
+    </form>
+  </dialog>
   <div class="toast" role="status" id="toast" hidden></div>
 </body>
 </html>

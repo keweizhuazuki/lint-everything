@@ -7,10 +7,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const out = join(root, '_site');
 await mkdir(join(out, 'engine'), { recursive: true });
 for (const name of await readdir(join(root, 'web'))) {
-  if (/^[a-z0-9-]+\.(?:html|css|mjs|svg)$/.test(name))
+  if (/^[a-z0-9-]+\.(?:html|css|mjs|svg|png)$/.test(name))
     await copyFile(join(root, 'web', name), join(out, name));
 }
-for (const name of ['archive', 'catalog', 'checks', 'config', 'data', 'demo', 'engine', 'facts', 'formats', 'markdown', 'office']) {
+for (const name of ['archive', 'author', 'catalog', 'checks', 'config', 'data', 'demo', 'engine', 'facts', 'formats', 'markdown', 'office']) {
   const file = name + '.mjs';
   await copyFile(join(root, 'skills', 'lint-everything', 'scripts', file), join(out, 'engine', file));
 }

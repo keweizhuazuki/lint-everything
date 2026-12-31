@@ -2,13 +2,19 @@
 
 [**Try the playground →**](https://keweizhuazuki.github.io/lint-everything/) · [中文说明](README.zh-CN.md) · [Agent Skill](skills/lint-everything/SKILL.md) · [Rule guide](docs/guide.md) · [Suggest a check](https://github.com/keweizhuazuki/lint-everything/issues/new?template=check.yml)
 
-**Catch the mistakes that survive a green build.** Check AI-generated reports, slides, spreadsheets, docs and code before handing them off. Runs locally with Node.js 22+. No model, API key or runtime dependencies.
+**The AI wrote “128 signups.” Your CSV says 118.** Lint Everything checks the numbers in your reports and slides against a source you choose. It also catches broken links, unfinished drafts and commands that don't exist. No model or API key required.
 
 [![The report claims 128 signups. The CSV contains 72 web and 46 mobile signups. Lint Everything flags the mismatch on line 3.](docs/receipt.svg)](https://keweizhuazuki.github.io/lint-everything/)
 
 ## Try it in 30 seconds
 
-[Edit the report in your browser](https://keweizhuazuki.github.io/lint-everything/) or run the CLI. The playground checks files on your device.
+Try a mistake in your browser. Click a finding to locate it, or **Show corrected** to see the same checks pass.
+
+[Wrong report total](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=report) · [Missing npm script](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=scripts) · [Private links in a draft](https://keweizhuazuki.github.io/lint-everything/?lang=en&example=copy)
+
+**Bring your own files.** Select a CSV and report together under **Check my files**. Choose **Compare numbers**, confirm the column and wording, then **Apply & check**. Save the rule for your next report. Files stay on your device. [How the editor works](docs/guide.md#browser-playground)
+
+Prefer a terminal? Run these commands with Node.js 22+.
 
 ```sh
 npx -y github:keweizhuazuki/lint-everything --demo
@@ -17,7 +23,7 @@ npx -y github:keweizhuazuki/lint-everything --demo --fixed
 
 The first run **exits 1 on purpose**. It catches a wrong total, a missing file and an internal citation token. The second runs the same checks on corrected inputs and exits 0. Nothing is written to your project.
 
-To check your own files, replace `--demo` with a path. The first download needs internet access. Once installed, the scanner works offline.
+To check your own files, replace `--demo` with a path. The first download needs internet access. Once installed, the scanner works offline with no runtime dependencies.
 
 ```sh
 npm install --save-dev github:keweizhuazuki/lint-everything
@@ -43,7 +49,7 @@ npx lint-everything docs/ --format prompt
 
 ## Make one correction stick
 
-Create `.lint-everything.json` at the project root. Tell the checker which source you trust and how to find the claim.
+Use **Save rules** in the playground or create `.lint-everything.json` at the project root. Tell the checker which source you trust and how to find the claim.
 
 ```json
 {

@@ -95,6 +95,13 @@ strong::after { content: ""; position: absolute; left: 0; right: .12em; height: 
 .under { justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--muted) }
 .under>span { gap: 6px }
 .under svg { color: var(--green); width: 15px }
+#share { color: var(--green); font-size: 13px; gap: 5px; font-weight: 580 }
+#share:hover { text-decoration: underline }
+.invite { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; background: #fffbf1 }
+.invite.compact { min-height: 0; padding: 14px; gap: 8px; border-bottom: 1px solid var(--edge) }
+.invite b { color: #80510a }
+.invite p { font-size: 14px; line-height: 1.5; max-width: 320px; color: var(--muted) }
+.invite button { height: 36px }
 #notice { margin-top: 14px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
 #install { margin: 68px 0 66px; padding-top: 41px; border-top: 1px solid var(--edge); display: grid; grid-template-columns: 4fr 6fr; gap: 28px }
 h2 { max-width: 380px; font-size: 34px; line-height: 1.17; font-weight: 660; letter-spacing: -.045em }
@@ -108,6 +115,36 @@ pre { overflow: auto; font: 14px/1.55 var(--mono); flex: 1; white-space: pre-wra
 .command button { color: #abdfc7; padding: 3px 1px }
 .command button:hover { color: white }
 footer { border-top: 1px solid var(--edge); padding: 27px 0 36px; font-size: 14px; gap: 25px; color: var(--muted); flex-wrap: wrap }
+dialog {
+  color: var(--ink); background: white; width: min(510px, 94%); max-height: 94dvh; padding: 0;
+  border: 1px solid #c5d2c8; border-radius: 16px; box-shadow: 0 28px 95px #092a2340;
+}
+dialog::backdrop { background: #102e2957; backdrop-filter: blur(3px) }
+dialog form { padding: 25px 27px 23px }
+dialog header, .builder-actions { display: flex; align-items: center; gap: 15px }
+dialog h2 { font-size: 25px; flex: 1 }
+dialog .close { margin-left: auto; font-size: 24px; width: 34px; height: 34px; border-radius: 50%; background: var(--faint) }
+dialog p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 7px 0 1px }
+.rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0 }
+dialog label { display: block; font-size: 13px; font-weight: 600; margin-top: 18px }
+dialog input, dialog select {
+  display: block; width: 100%; min-width: 0; margin-top: 7px; padding: 10px 9px; font: 14px var(--mono);
+  border: 1px solid #b8c8bf; border-radius: 7px; background: #fafcf9; color: var(--ink);
+}
+dialog select { font-family: inherit }
+dialog input:focus, dialog select:focus { outline-offset: 1px; outline-width: 2px }
+.builder-actions { margin-top: 23px; padding-top: 18px; border-top: 1px solid var(--edge) }
+.builder-actions .plain { font-size: 13px }
+#rule-error { color: var(--red); margin-top: 16px }
+#remove-rule { color: var(--red) }
+@media (max-width: 500px) {
+  dialog form { padding: 18px 15px }
+  .rule-grid, .builder-actions { gap: 9px }
+  dialog label { margin-top: 14px }
+  .builder-actions .button { font-size: 13px; padding: 0 10px }
+  dialog input, dialog select { font-size: 14px; padding: 9px 7px }
+}
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: 95vw; color: white; background: var(--ink); font-size: 14px; border-radius: 10px; box-shadow: 0 3px 9px #142b2530; padding: 13px 17px }
 @media (min-width: 781px) and (max-height: 800px) {
   nav { height: 61px }

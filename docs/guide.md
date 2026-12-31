@@ -2,6 +2,17 @@
 
 [English](../README.md) · [中文](../README.zh-CN.md) · [Examples](../examples/launch) · [Contract recipes](../skills/lint-everything/references/contracts.md)
 
+## Browser playground
+
+[Open the playground](https://keweizhuazuki.github.io/lint-everything/) in a modern browser. The examples and selected files run in a Web Worker on this device. **Copy demo link** shares only a built-in example, its corrected state and language. It disappears for local files and edited samples.
+
+1. Choose **Check my files**. Select files from one folder together, including any local files your document links to. The browser sees file names, not their parent directories. For nested paths use the CLI.
+2. Choose **Compare numbers** or **Edit rules**. Pick the authoritative file, then a CSV/TSV column to sum, a JSON Pointer or a saved Excel cell such as `Summary!B4`. Edit the template to match a single line, with `{value}` replacing the value. For Word and PowerPoint, type the wording from the document.
+3. Check suggestions before choosing **Apply & check**. They use a limited sample and can't determine whether a column is additive, or even whether it describes the same metric. You can also require or forbid a phrase. Use **Edit JSON** to work with multi-target rules.
+4. **Save rules** downloads the config. Put it in the project root as `.lint-everything.json` or include it with the same files on the next visit. Check the name after downloading, since browsers can rename dotfiles. **JSON** in the results panel downloads the report instead.
+
+The playground accepts up to 128 files, 8 MiB per file and 64 MiB in total. Text must be UTF-8. Edits affect only an in-memory copy. Check downloaded files for sensitive paths, labels or numbers before sharing. Use the offline CLI for material that must stay on an isolated machine.
+
 ## Local use
 
 Clone a reviewed version to run without installing dependencies.
@@ -14,7 +25,7 @@ node skills/lint-everything/scripts/lint.mjs --rules
 node skills/lint-everything/scripts/lint.mjs --explain fact-mismatch
 ```
 
-After installing as a dev dependency, use `npx lint-everything`. A project-local binary also works from package scripts. Node.js 22+ is required. Git is optional except for the index snapshot. No configuration is written automatically.
+After installing as a dev dependency, use `npx lint-everything`. A project-local binary also works from package scripts. Node.js 22+ is required. Git is required for the index and history comparisons. No configuration is written automatically.
 
 | Command arguments | Effect |
 | --- | --- |
